@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNS Module — Previous Years (MID) Interactive MCQ Bank</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --phys: #38bdf8;
+    --anat: #a78bfa;
+    --hist: #34d399;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --bad: #ef4444;
+    --bad-bg: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+  header.topbar {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .brand p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  /* LOBBY / TOPIC SELECTOR */
+  #lobbyView { display: block; }
+  #quizView { display: none; }
+
+  .controls-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .selection-summary {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .selection-summary span {
+    color: var(--primary);
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--primary); color: #fff; }
+  button.primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: transparent;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  button.primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  button.danger {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+  button.success {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.4);
+    color: #86efac;
+  }
+
+  .options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 0.88rem;
+  }
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-label input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+  }
+
+  .subject-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .subject-header {
+    padding: 15px 20px;
+    background: rgba(15, 23, 42, 0.45);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .subject-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.phys { background: var(--phys); }
+  .dot.anat { background: var(--anat); }
+  .dot.hist { background: var(--hist); }
+
+  .lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 10px;
+    padding: 16px 20px;
+  }
+  .lesson-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .lesson-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .lesson-item.checked {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.11);
+  }
+  .lesson-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .lesson-left input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+    pointer-events: none;
+  }
+  .lesson-name {
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lesson-num {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: block;
+  }
+  .q-count-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .lesson-item.checked .q-count-pill {
+    background: var(--primary);
+    color: #0f172a;
+  }
+
+  /* QUIZ VIEW */
+  .quiz-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .stats-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .stat-box {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .stat-box.ok { color: var(--ok); }
+  .stat-box.bad { color: var(--bad); }
+
+  .progress-wrap {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    transition: width 0.25s ease;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 0.82rem;
+  }
+  .q-tag {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--primary);
+  }
+  .q-stem {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.14s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.09);
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.65);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: #dcfce7;
+  }
+  .opt-btn.correct .opt-letter {
+    background: var(--ok);
+    color: #052e16;
+  }
+  .opt-btn.wrong {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+    color: #fee2e2;
+  }
+  .opt-btn.wrong .opt-letter {
+    background: var(--bad);
+    color: #fff;
+  }
+
+  .feedback-banner {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 11px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: none;
+  }
+  .feedback-banner.ok {
+    display: block;
+    background: var(--ok-bg);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #86efac;
+  }
+  .feedback-banner.bad {
+    display: block;
+    background: var(--bad-bg);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  .nav-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .q-navigator {
+    margin-top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .q-navigator-title {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .q-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .q-dot {
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .q-dot.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+  .q-dot.ans-ok { background: var(--ok-bg); border-color: var(--ok); color: #86efac; }
+  .q-dot.ans-bad { background: var(--bad-bg); border-color: var(--bad); color: #fca5a5; }
+
+  #summaryCard {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  #summaryCard h2 { font-size: 1.45rem; margin-bottom: 8px; }
+  .score-big {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 10px 0;
+  }
+
+  @media (max-width: 600px) {
+    .q-card { padding: 16px; }
+    .q-stem { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <h1>CNS Module — Previous Years (MID) MCQ Bank</h1>
+      <p>Zagazig University • Faculty of Medicine • 58th Batch (Physiology, Anatomy & Histology)</p>
+    </div>
+    <div class="badge-pill">Total Bank: 338 MCQs • 32 Lessons</div>
+  </header>
+
+  <!-- TOPIC SELECTOR LOBBY -->
+  <div id="lobbyView">
+    <div class="controls-bar">
+      <div class="selection-summary">
+        Selected Questions: <span id="selectedCount">0</span> / 338
+      </div>
+      <div class="btn-group">
+        <button type="button" onclick="selectAll(true)">Select All (338)</button>
+        <button type="button" onclick="selectAll(false)">Clear All</button>
+        <button type="button" class="primary" id="startBtn" onclick="startQuiz(false)" disabled>Start Quiz &rarr;</button>
+      </div>
+    </div>
+
+    <div class="options-row">
+      <label class="toggle-label">
+        <input type="checkbox" id="shuffleQuestions">
+        <span>Shuffle Questions Order</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="shuffleOptions">
+        <span>Shuffle Choices (A/B/C/D)</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="autoAdvance">
+        <span>Auto-advance on Correct Answer</span>
+      </label>
+    </div>
+
+    <div id="subjectsContainer"></div>
+  </div>
+
+  <!-- ACTIVE QUIZ VIEW -->
+  <div id="quizView">
+    <div class="quiz-header">
+      <div class="btn-group">
+        <button type="button" onclick="backToLobby()">&larr; Change Topics</button>
+        <button type="button" onclick="restartCurrent()">Restart</button>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-box" id="qCounter">Q 1 / 1</div>
+        <div class="stat-box ok" id="okCounter">Correct: 0</div>
+        <div class="stat-box bad" id="badCounter">Wrong: 0</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="summaryCard">
+      <h2>Quiz Completed!</h2>
+      <div class="score-big" id="finalScoreText">0%</div>
+      <p id="finalDetailText" style="color: var(--muted); margin-bottom: 18px;"></p>
+      <div class="btn-group" style="justify-content: center;">
+        <button type="button" class="danger" id="retryWrongBtn" onclick="retryWrongOnly()">Practice Wrong Answers Only</button>
+        <button type="button" onclick="restartCurrent()">Restart Same Topics</button>
+        <button type="button" class="primary" onclick="backToLobby()">Select New Topics</button>
+      </div>
+    </div>
+
+    <div class="q-card" id="questionCard">
+      <div class="q-meta">
+        <span class="q-tag" id="qTopicTag">Physiology • Lesson 1</span>
+        <span style="color: var(--muted); font-weight: 600;" id="qOrigRef">Original #1</span>
+      </div>
+      <div class="q-stem" id="qStem"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="feedback-banner" id="feedbackBanner"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button type="button" id="prevBtn" onclick="goQuestion(-1)">&larr; Previous</button>
+      <div class="btn-group">
+        <button type="button" class="success" id="finishBtn" onclick="showSummary()">Finish & View Score</button>
+        <button type="button" class="primary" id="nextBtn" onclick="goQuestion(1)">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="q-navigator">
+      <div class="q-navigator-title">Question Navigator (Keyboard: A–E to answer, &larr;/&rarr; to navigate)</div>
+      <div class="q-dots" id="qDots"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS_DB = [{"id": "Phys_L1_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 1, "stem": "Regarding sensory receptor, CNS can determine intensity of stimulus according to which one of the following law?", "options": {"A": "Muller's law", "C": "Weber Fechner law", "B": "Starling's law", "D": "Bell-Magendie's law"}, "answer": "C"}, {"id": "Phys_L1_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 2, "stem": "Which of the following is an example of hypothalamic receptor?", "options": {"A": "Glucoreceptor", "C": "Olfactory receptor", "B": "Touch receptor", "D": "Bladder stretch receptor"}, "answer": "A"}, {"id": "Phys_L1_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 3, "stem": "During coding of sensory information, CNS can determine type of stimulus according to which one of the following law?", "options": {"A": "Muller's law", "C": "All or none law", "B": "Starling's law", "D": "Bell-Magendie's law"}, "answer": "A"}, {"id": "Phys_L1_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 4, "stem": "Proprioceptors are classified to which of the following types?", "options": {"A": "Thermoreceptors and interoceptors", "C": "Mechanoreceptors and interoceptors", "B": "Chemoreceptors and exteroceptors", "D": "Visceroreceptors and exteroceptors"}, "answer": "C"}, {"id": "Phys_L1_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 5, "stem": "Which of the following abolishes the receptor potential?", "options": {"A": "Excess extracellular potassium", "C": "Absolute refractory period", "B": "Local anesthesia increases excitability", "D": "External mechanical pressure"}, "answer": "A"}, {"id": "Phys_L1_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 6, "stem": "A receptor potential differs from an action potential in which of the following?", "options": {"A": "Can be summated", "C": "Propagated along the axon", "B": "Always has same amplitude", "D": "Requires refractory period"}, "answer": "A"}, {"id": "Phys_L1_Q7", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 7, "stem": "Which of the following is an example of a tonic receptor?", "options": {"A": "Temperature receptors (20–40°C)", "C": "Pain receptors", "B": "Pacinian corpuscles", "D": "Taste receptors"}, "answer": "C"}, {"id": "Phys_L1_Q8", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 8, "stem": "Increased pressure on a receptor leads to higher receptor potential amplitude and more frequent impulses. Which property does this illustrate?", "options": {"A": "Excitability", "C": "Specificity", "B": "Weber-Fechner law", "D": "Adaptation"}, "answer": "B"}, {"id": "Phys_L1_Q9", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 9, "stem": "A patient applies continuous pressure on the skin. After a while, the sensation diminishes. This phenomenon is explained by which of the following?", "options": {"A": "Pressure blocked type C nerve fibers", "C": "Redistribution of receptor structure", "B": "Nerve can transmit only 800 impulse/sec", "D": "Regeneration of chemical substances in the receptors"}, "answer": "C"}, {"id": "Phys_L1_Q10", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 10, "stem": "About the generator potential, which of the following characterizes it?", "options": {"A": "Has a shorter duration than action potential.", "C": "Can be graded.", "B": "Can be blocked by local anesthetics.", "D": "It has a long refractory period."}, "answer": "C"}, {"id": "Phys_L1_Q11", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 11, "stem": "Weber-Fechner law states which of the following?", "options": {"A": "Each receptor is most sensitive to a specific form of energy.", "C": "Frequency of action potential is directly proportional to the logarithm of stimulus intensity.", "B": "Receptors obey all or none law.", "D": "Receptor potential can be summated."}, "answer": "C"}, {"id": "Phys_L1_Q12", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 12, "stem": "Detection of the stimulus modality depends upon:-", "options": {"A": "Location of the receptors in the body", "C": "Type of the stimulated receptor and its connected nerve", "B": "Frequency of the propagated nerve impulse.", "D": "Degree of receptor adaption."}, "answer": "C"}, {"id": "Phys_L1_Q13", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 13, "stem": "Detection of the stimulus modality depends upon:-", "options": {"A": "Location of the receptors in the body", "C": "Typ of the stimulated receptor and connected nerve", "B": "Frequency of the propagated nerve impulse.", "D": "Degree of receptor adaption"}, "answer": "C"}, {"id": "Phys_L1_Q14", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 14, "stem": "The optic nerve transmits only light sensation and the adequate stimulus for the rods and cones is the electromagnetic waves. This is an example for which one of the following laws?", "options": {"A": "All or none law.", "C": "Muller’s law.", "B": "Rell-Magendi law.", "D": "Weber-Fechner law."}, "answer": "C"}, {"id": "Phys_L1_Q15", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 15, "stem": "Ability to localize the site of stimuli depends upon which of the following?", "options": {"A": "type of the stimulated receptor", "C": "rate of adaptation of the stimulated receptors", "B": "connections between the receptor and the sensory cortex", "D": "strength of the stimulus"}, "answer": "B"}, {"id": "Phys_L1_Q16", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 16, "stem": "Regarding sensory receptors adaptation, rapidly adapting or Phasic type includes which of the following?", "options": {"A": "Pain receptors", "C": "Touch receptors", "B": "Proprioceptors", "D": "Thermoreceptors"}, "answer": "C"}, {"id": "Phys_L1_Q17", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 17, "stem": "Optic nerve transmission demonstrates:", "options": {"A": "All-or-none law", "C": "Muller’s law", "B": "Bell-Magendie law", "D": "Weber-Fechner law"}, "answer": "C"}, {"id": "Phys_L1_Q18", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 18, "stem": "Localization of stimuli depends on:", "options": {"A": "Receptor type", "C": "Receptor adaptation rate", "B": "Receptor-cortex connection", "D": "Stimulus strength"}, "answer": "B"}, {"id": "Phys_L1_Q19", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 19, "stem": "Rapidly adapting sensory receptors include:", "options": {"A": "Pain receptors", "C": "Touch receptors", "B": "Proprioceptors", "D": "Thermoreceptors"}, "answer": "C"}, {"id": "Phys_L1_Q20", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 20, "stem": "Adaptation is one of the properties of receptors. Which of the following receptors are slowly adapting?", "options": {"A": "Touch.", "C": "Pain.", "B": "Pressure.", "D": "Temperature."}, "answer": "C"}, {"id": "Phys_L1_Q21", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 21, "stem": "Receptor adaptation refers to which of the following?", "options": {"A": "Increased receptor threshold", "C": "Inability of receptor to generate action potentials", "B": "Increased receptor sensitivity over time", "D": "Reduction in receptor firing with constant stimulation"}, "answer": "D"}, {"id": "Phys_L1_Q22", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 1, "lesson_title": "Sensory Receptors", "q_num": 22, "stem": "Compression in sensory receptors is necessary because which of the following cause?", "options": {"A": "Receptor potentials are all-or-none", "C": "Receptors cannot detect strong stimuli", "B": "Action potentials vary in amplitude", "D": "Stimulus intensities vary over a very wide range"}, "answer": "D"}, {"id": "Phys_L2_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 1, "stem": "Concerning hot sensation, which type of nerve fibers transmit it?", "options": {"A": "Slow conducting type A fibers", "C": "Fast conducting type A fibers", "B": "Fast conducting type C fibers", "D": "Slow conducting type C fibers"}, "answer": "D"}, {"id": "Phys_L2_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 2, "stem": "Which of the following is best describing touch sensations?", "options": {"A": "Rough touch is poorly localized", "C": "Pacinian touch receptor adapt very slowly", "B": "Topognosis is type of crude touch", "D": "Fine touch is transmitted by fast type nerve C fibers"}, "answer": "A"}, {"id": "Phys_L2_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 3, "stem": "Concerning cold sensation, which type of nerve fibers transmit it?", "options": {"A": "Slow conducting type A fibers", "C": "Fast conducting type A fibers", "B": "Fast conducting type C fibers", "D": "Slow conducting type C fibers"}, "answer": "C"}, {"id": "Phys_L2_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 4, "stem": "Paradoxical cold sensation occurs due to which of the following?", "options": {"A": "Warm receptors adapt faster than cold receptors", "C": "Pain cold fibers are inactivated", "B": "Cold receptors fire again at 45°C", "D": "Warm receptors fail to discharge at 45°C"}, "answer": "B"}, {"id": "Phys_L2_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 5, "stem": "Which of the following receptors can be stimulated by pain?", "options": {"A": "free nerve endings", "C": "Ruffini corpuscle", "B": "Meissner’s corpuscle", "D": "peritrichial nerve ending"}, "answer": "A"}, {"id": "Phys_L2_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 6, "stem": "Which sensation is kinesthetic?", "options": {"A": "Pain sensation", "C": "Sexual desire", "B": "Sense of movement", "D": "Touch sensation"}, "answer": "B"}, {"id": "Phys_L2_Q7", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 7, "stem": "Which structure acts as the first-order neuron in the sensory pathway?", "options": {"A": "Clarke’s nucleus", "C": "Thalamus", "B": "Dorsal root ganglion", "D": "Substantia gelatinosa"}, "answer": "B"}, {"id": "Phys_L2_Q8", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 8, "stem": "Crude touch has which feature?", "options": {"A": "Well-localized.", "C": "1st order neuron is cuneate nucleus.", "B": "Transmitted by A delta fibers.", "D": "2nd order neuron is dorsal root ganglion."}, "answer": "B"}, {"id": "Phys_L2_Q9", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 9, "stem": "Combined superficial and deep sensations include which of the following?", "options": {"A": "Crude touch.", "C": "Stereognosis.", "B": "Tactile localization.", "D": "Pain"}, "answer": "C"}, {"id": "Phys_L2_Q10", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 2, "lesson_title": "Sensation", "q_num": 10, "stem": "Which of the following is a character of temperature sensation?", "options": {"A": "Warm sensation is felt at 25°C.", "C": "Krause's end bulbs are receptors for cold.", "B": "Tissue damage begins to occur at 18°C.", "D": "At 0°C, thermoreceptors are fully stimulated."}, "answer": "C"}, {"id": "Phys_L3_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 1, "stem": "Convergence-facilitation mechanism explains which one of the following phenomena?", "options": {"A": "Referred pain", "C": "Intermittent claudication", "B": "After discharge", "D": "Secondary hyperalgesia"}, "answer": "D"}, {"id": "Phys_L3_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 2, "stem": "Visceral pain is characterized by which of the following?", "options": {"A": "Is well-localized", "C": "Is transmitted by A-myelinated fibers", "B": "Referred to another site", "D": "Sensory cortex is well aware of it"}, "answer": "B"}, {"id": "Phys_L3_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 3, "stem": "Fast pain is characterized by which one of the following features?", "options": {"A": "Poorly localized", "C": "Is blocked by moderate compression", "B": "Transmitted along C-fibers", "D": "Is carried by paleo-spinothalamic tract"}, "answer": "C"}, {"id": "Phys_L3_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 4, "stem": "Fast pain is type of cutaneous pain, which of the following is one of its characters?", "options": {"A": "Well localized.", "C": "Local anesthesia blocks its fibers.", "B": "Is carried by type C fibers.", "D": "Is transmitted by paleo-spinothalamic tract."}, "answer": "A"}, {"id": "Phys_L3_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 5, "stem": "Regarding pain, which of the following statement is appropriate?", "options": {"A": "Slow pain reaches PVLNT of the thalamus", "C": "Secondary hyperalgesia is caused by local axon reflex", "B": "Threshold of pain is markedly increased in hyperalgesia Secondary hyperalgesia", "D": "Convergence-facilitation theory explain"}, "answer": "D"}, {"id": "Phys_L3_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 6, "stem": "Fast pain is type of cutaneous pain, Which of the following is one of characters?", "options": {"A": "Not well localized", "C": "is carried by fast myelinated A fiber", "B": "Local anesthesia block its fibers", "D": "is transmitted by paleo-spinothalamic tract"}, "answer": "C"}, {"id": "Phys_L3_Q7", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 7, "stem": "Regarding pain, which of the following statement is appropriate?", "options": {"A": "Stow pain reaches PVLNT of the thalamus", "C": "Local edema theory explains secondary hyperalgesia", "B": "Primary hyperalgesia is caused by local axon reflex hyperalgesia", "D": "Threshold of pain al markedly incensed in"}, "answer": "B"}, {"id": "Phys_L3_Q8", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 8, "stem": "By examining the patient, the site of injury was hot, red and edematous. Which of the following best describes this condition?", "options": {"A": "Pain threshold at this site is normal", "C": "Local axon reflex causing arteriolar dilatation", "B": "Explained by neuronal facilitation", "D": "It is due to branching dorsal roots theory"}, "answer": "C"}, {"id": "Phys_L3_Q9", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 9, "stem": "Which of the following receptors can be stimulated by pain?", "options": {"A": "free nerve endings", "C": "Ruffini corpuscle", "B": "Meissner’s corpuscle", "D": "peritrichial nerve ending"}, "answer": "A"}, {"id": "Phys_L3_Q10", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 10, "stem": "Which of the following is true regarding pain?", "options": {"A": "Nociceptors are the free nerve endings stimulated by tissue damage sharp pain", "C": "Visceral pain is described las a well localized,", "B": "Paleo-spinothalamic tract transmits fast pain", "D": "intermittent claudication is considered as type of cutaneous pain"}, "answer": "A"}, {"id": "Phys_L3_Q11", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 11, "stem": "Intermittent claudication pain type:", "options": {"A": "Deep pain", "C": "Slow cutaneous pain", "B": "Fast cutaneous pain", "D": "Visceral pain"}, "answer": "A"}, {"id": "Phys_L3_Q12", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 12, "stem": "Pain receptor type:", "options": {"A": "Free nerve endings", "C": "Ruffini corpuscles", "B": "Meissner’s corpuscles", "D": "Peritrichial nerve endings"}, "answer": "A"}, {"id": "Phys_L3_Q13", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 13, "stem": "The receptors involved in detecting pain are:", "options": {"A": "Ruffini endings", "C": "Pacinian corpuscles", "B": "Meissner’s corpuscles", "D": "Free nerve endings"}, "answer": "D"}, {"id": "Phys_L3_Q14", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 14, "stem": "The function of nociceptors is to detect which of the following sensations?", "options": {"A": "temperature", "C": "pain", "B": "pressure", "D": "touch"}, "answer": "C"}, {"id": "Phys_L3_Q15", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 15, "stem": "Nociceptors detect:", "options": {"A": "Temperature", "C": "Pain", "B": "Pressure", "D": "Touch"}, "answer": "C"}, {"id": "Phys_L3_Q16", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 3, "lesson_title": "Pain Physiology", "q_num": 16, "stem": "Receptors respond to different types of sensations. Which sensation is called pre- potent stimulus?", "options": {"A": "Pain.", "C": "Touch.", "B": "Smell.", "D": "Vision."}, "answer": "A"}, {"id": "Phys_L4_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 1, "stem": "Which of the following chemical transmitter modulates pain at Periventricular nucleus?", "options": {"A": "Serotonin", "C": "β Endorphin", "B": "Enkephalin", "D": "GABA"}, "answer": "C"}, {"id": "Phys_L4_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 2, "stem": "Neurons descending from middle Raphe nuclei to pain inhibitory complex area in spinal cord secrete which transmitter?", "options": {"A": "Substance P", "C": "Dopamine", "B": "Enkephalin", "D": "Serotonin"}, "answer": "D"}, {"id": "Phys_L4_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 3, "stem": "Encephalin blocks pain transmission by which of the following mechanism?", "options": {"A": "Blocking the response of pain receptors to painful stimuli. A.", "C": "Inhibiting the response e of cerebral cortical sensory area to pain signals.", "B": "Slowing down transmission of pain impulses in synapses of pain pathway.", "D": "Blocking Ca++ channels in the central terminals of pain sensory"}, "answer": "D"}, {"id": "Phys_L4_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 4, "stem": "During pais sensation, encephalin is released from interneurons of dorsal born. What is its mechanism of action?", "options": {"A": "Stimulates Ca++-channels causing post- sastaptic inhibition of nerve terminals when they enter the spinal cord inhibition of nerve terminals when they enter", "C": "Blocking Ca++-channels causing pre-rynaptic the spinal cord", "B": "Stimulates Ca channels causing pre-synaptic inhibition of nerve terminals when they enter the spinal cord inhibition of nerve terminals when they enter", "D": "Blocking Ca channels causing post-rynaptic the spinal cord"}, "answer": "C"}, {"id": "Phys_L4_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 5, "stem": "The gate theory of pain control includes", "options": {"A": "the decrease in pain when the skin around injured area is rubbed peptides", "C": "stimulation of opioid receptors by opioid", "B": "presynaptic inhibition of substance P release in SGR", "D": "All of the above"}, "answer": "D"}, {"id": "Phys_L4_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 6, "stem": "Pain inhibitory complex area:", "options": {"A": "composed of many interneurons present in the dorsal horn of the whole spinal cord inhibition of nerve fibers carry pain sensation", "C": "release enkephalin which causes presynaptic", "B": "stimulated by serotonergic fibers from middle raphe nucleus", "D": "All of above"}, "answer": "D"}, {"id": "Phys_L4_Q7", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 7, "stem": "Enkephalin and endorphins:", "options": {"A": "Are present only in ENS", "C": "Can cross the blood brain barrier", "B": "Inhibit opioid receptors", "D": "None of the above"}, "answer": "D"}, {"id": "Phys_L4_Q8", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 8, "stem": "Which of the following is the first gate of pain control:", "options": {"A": "PLVNT", "C": "lateral horn cell", "B": "SGR", "D": "Main sensory nucleus"}, "answer": "B"}, {"id": "Phys_L4_Q9", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 4, "lesson_title": "Pain Control System", "q_num": 9, "stem": "Which one of the following is released by Middle raphe nuclei:", "options": {"A": "Endorphin", "C": "Serotonin", "B": "Glutamate", "D": "Substance P"}, "answer": "C"}, {"id": "Phys_L5_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 1, "stem": "Crude touch in the hand is carried by which tract?", "options": {"A": "Gracile tract", "C": "Ventral spinothalamic tract", "B": "Cuneate tract", "D": "Lateral spinothalamic tract"}, "answer": "C"}, {"id": "Phys_L5_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 2, "stem": "A 20-year-old male had a mild trauma in his forehead which caused mild pain in that area. Which of the following is the first order neuron in the pathway for that sensation in this case?", "options": {"A": "Mesencephalic nucleus", "C": "Gasserian ganglion", "B": "Dorsal root ganglion", "D": "Lamina marginalis"}, "answer": "C"}, {"id": "Phys_L5_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 3, "stem": "Clark's nucleus is the second order neuron in the pathway of which sensation?", "options": {"A": "Unconscious proprioception", "C": "Vibration sense", "B": "Temperature sensation", "D": "Stereognosis"}, "answer": "A"}, {"id": "Phys_L5_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 4, "stem": "Conscious proprioceptive sensations are carried by which of the following?", "options": {"A": "Gracile and cuneate tracts", "C": "Lateral spinothalamic tract", "B": "Ventral spinothalamic tract", "D": "Dorsal and ventral spinocerebellar tract"}, "answer": "A"}, {"id": "Phys_L5_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 5, "stem": "About sensory lemnisci, which of the following is best describing it?", "options": {"A": "They are axons of 2nd order neurons after crossing.", "C": "Lateral lemnisci are axons of gracile and cuneate tracts", "B": "Spinal and medial end in PVMNT", "D": "Trigeminal lemnisci terminate in inferior colliculi of midbrain"}, "answer": "A"}, {"id": "Phys_L5_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 6, "stem": "Lateral spinothalamic tract is carrying which of the following sensations?", "options": {"A": "Pain", "C": "Tactile localization", "B": "Tactile discrimination", "D": "Crude touch"}, "answer": "A"}, {"id": "Phys_L5_Q7", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 7, "stem": "If this patient lost pain sensation, which of the following lemnisci could be affected?", "options": {"A": "Spinal", "C": "Trigeminal", "B": "Medial", "D": "Lateral"}, "answer": "A"}, {"id": "Phys_L5_Q8", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 8, "stem": "If the Gracile tract was cut, which of the following functions will be lost?", "options": {"A": "Voluntary movement", "C": "Crude touch sensation", "B": "Proprioceptive sensation", "D": "Withdrawal reflex"}, "answer": "B"}, {"id": "Phys_L5_Q9", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 9, "stem": "Which of the following tracts carries unconscious proprioceptive sensations?", "options": {"A": "Lateral spinothalamic tract", "C": "Dorsal spinocerebellar tract", "B": "Ventral spinothalamic tract", "D": "Dorsal column system"}, "answer": "C"}, {"id": "Phys_L5_Q10", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 10, "stem": "Which of the following tracts carries sensation felt on putting a vibrating tuning fork on bony prominence?", "options": {"A": "Lateral spinothalamic tract.", "C": "Spino-reticular tract.", "B": "Posterior column system."}, "answer": "B"}, {"id": "Phys_L5_Q11", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 11, "stem": "Which of the following leminisci carries proprioceptive sensations from the lower limb?", "options": {"A": "Spinal leminiscus", "C": "Lateral leminiscus", "B": "Trigeminal leminiscus", "D": "Medial leminiscus"}, "answer": "D"}, {"id": "Phys_L5_Q12", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 12, "stem": "Which of the following is the second order neuron of slow pain pathway?", "options": {"A": "PVLNT", "C": "Gracile and cuneate tract", "B": "Dorsal root ganglia", "D": "Substansia gelationsa of Ronaldi"}, "answer": "D"}, {"id": "Phys_L5_Q13", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 13, "stem": "Which of the following is NOT impaired in posterior column damage in the spinal cord?", "options": {"A": "Vibration sense.", "C": "The ability to stand steadily with the eyes closed.", "B": "Touch sensation.", "D": "Pain sensation."}, "answer": "D"}, {"id": "Phys_L5_Q14", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 14, "stem": "Which of the following tracts carries sensation felt on putting a large piece of cotton on skin of dorsum of hand?", "options": {"A": "Lateral spinothalamic tract.", "C": "Ventral spinothalamic tract.", "B": "Posterior column system.", "D": "Ventral spino-cerebellar tract"}, "answer": "C"}, {"id": "Phys_L5_Q15", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 15, "stem": "Regarding Dorsal column system, which of the following sensations is carried by it?", "options": {"A": "Fine touch", "C": "Pain", "B": "Pressure", "D": "Temperature"}, "answer": "A"}, {"id": "Phys_L5_Q16", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 16, "stem": "Unconscious proprioception carried by:", "options": {"A": "Lateral spinothalamic tract", "C": "Dorsal spinocerebellar tract", "B": "Ventral spinothalamic tract", "D": "Dorsal column system"}, "answer": "C"}, {"id": "Phys_L5_Q17", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 17, "stem": "Vibratory sensation pathway:", "options": {"A": "Lateral spinothalamic tract", "C": "Spinoreticular tract", "B": "Posterior column system"}, "answer": "B"}, {"id": "Phys_L5_Q18", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 18, "stem": "Proprioceptive sensations are carried by:", "options": {"A": "Lateral spinothalamic tract", "C": "Spinoreticular tract", "B": "Posterior column tract", "D": "Ventral spinothalamic tract"}, "answer": "B"}, {"id": "Phys_L5_Q19", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 19, "stem": "Which tract is responsible for carrying fine touch and vibration sensations?", "options": {"A": "Lateral spinothalamic tract", "C": "Ventral spinothalamic tract", "B": "Posterior column tract", "D": "Dorsal spinocerebellar tract"}, "answer": "B"}, {"id": "Phys_L5_Q20", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 20, "stem": "Which tract carries unconscious proprioceptive sensations?", "options": {"A": "Lateral spinothalamic tract", "C": "Posterior column tract", "B": "Dorsal spinocerebellar tract", "D": "Ventral spinothalamic tract"}, "answer": "B"}, {"id": "Phys_L5_Q21", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 21, "stem": "Which of the following leminisci carries temperature sensation from the trunk?", "options": {"A": "Spinal leminisci", "C": "Lateral leminiscus", "B": "Trigeminal leminiscus", "D": "Medial leminiscus"}, "answer": "A"}, {"id": "Phys_L5_Q22", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 22, "stem": "The inability to perceive pain is caused by damage to:", "options": {"A": "Posterior column", "C": "Ventral spinothalamic tract", "B": "Lateral spinothalamic tract", "D": "Spinocerebellar tract"}, "answer": "B"}, {"id": "Phys_L5_Q23", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 23, "stem": "A 20-year-old male had an abscess in the pain sensation in the skin of the left arm. The 3rd order neuron for the sensation in this case is which of the following?", "options": {"A": "Medial geniculate body of the thalamus.", "C": "Posteroventral medial nucleus of the thalamus.", "B": "Lateral geniculate nucleus of the thalamus.", "D": "Posteroventral lateral nucleus of the thalamus."}, "answer": "D"}, {"id": "Phys_L5_Q24", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 24, "stem": "The inability to detect vibration is due to damage in:", "options": {"A": "Posterior column tract", "C": "Spinoreticular tract", "B": "Lateral spinothalamic tract", "D": "Ventral spinothalamic tract"}, "answer": "A"}, {"id": "Phys_L5_Q25", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 25, "stem": "The ascending sensory root of trigeminal nerve", "options": {"A": "forms the medial lemniscus.", "C": "End on main sensory nucleus in brain stem", "B": "end around cells in the spinal nucleus of the trigeminal nerve."}, "answer": "C"}, {"id": "Phys_L5_Q26", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 26, "stem": "Lemnisci include:", "options": {"A": "Spinal lemniscus which is continuation of lateral & ventral spinothalamic tracts.", "C": "Trigeminal lemniscus which originate from axons of sensory nuclei of trigeminal nerve in pons & spinal cord.", "B": "Medial lemniscus which is continuation of axons of gracile & cuneate nucleus.", "D": "All of the above"}, "answer": "D"}, {"id": "Phys_L5_Q27", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 27, "stem": "The dorsal column system carries the following sensations except:", "options": {"A": "Conscious proprioceptive", "C": "Crude touch", "B": "Steriognosis", "D": "Vibration sensation"}, "answer": "C"}, {"id": "Phys_L5_Q28", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 28, "stem": "Unconscious proprioceptive sensation is carried by the following except:", "options": {"A": "Spinoreticular tract.", "C": "Spino-olivary tract.", "B": "Spino-thalamic tract."}, "answer": "B"}, {"id": "Phys_L5_Q29", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 29, "stem": "In the spinal cord the ascending tracts include:", "options": {"A": "Lateral spinothalamic tract for crude touch.", "C": "Gracile carries proprioceptive sensations of lower half of the body.", "B": "Ventral spinothalamic tract for itch.", "D": "The spino-reticular tract which carry vibration sense"}, "answer": "C"}, {"id": "Phys_L5_Q30", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 30, "stem": "Which type of sensation is primarily transmitted by the lateral spinothalamic tract?", "options": {"A": "Proprioception", "C": "Pain and temperature", "B": "Fine touch and vibration", "D": "Conscious proprioception"}, "answer": "C"}, {"id": "Phys_L5_Q31", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 31, "stem": "Which of the following best describes the primary function of the dorsal column- medial lemniscal pathway?", "options": {"A": "Transmitting pain and temperature sensations", "C": "Carrying unconscious proprioception", "B": "Relaying fine touch, vibration, and proprioception", "D": "Controlling voluntary motor activity"}, "answer": "B"}, {"id": "Phys_L5_Q32", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 32, "stem": "What is the main function of the spinocerebellar tracts?", "options": {"A": "Carrying pain and temperature sensations to the thalamus", "C": "Transmitting fine touch and vibration", "B": "Relaying unconscious proprioceptive information to the cerebellum", "D": "Modulating voluntary motor control"}, "answer": "B"}, {"id": "Phys_L5_Q33", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 33, "stem": "Which spinocerebellar tract remains uncrossed (does not decussate)?", "options": {"A": "Dorsal spinocerebellar tract", "C": "Dorsal column pathway", "B": "Ventral spinocerebellar tract", "D": "Ventrolateral spinothalamic tract"}, "answer": "A"}, {"id": "Phys_L5_Q34", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 34, "stem": "Unconscious proprioceptive sensations are carried by which of the following?", "options": {"A": "Spinocerebellar tract", "C": "Cuneate tract", "B": "Spinothalamic tract", "D": "Gracile tract"}, "answer": "A"}, {"id": "Phys_L5_Q35", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 35, "stem": "Trigeminal pathway is characterized by which of the following?", "options": {"A": "Posteroventral medial nucleus of thalamus (PVMNT) is the third order neuron order neuron for pain from face", "C": "Pontine mesencephalic nucleus is the first", "B": "Gasserian ganglion is the first order neuron for proprioception from face brainstem forming medial lemniscus", "D": "Axons of second order neuron ascend in"}, "answer": "A"}, {"id": "Phys_L5_Q36", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 36, "stem": "Dorsal column system carries which sensation?", "options": {"A": "Pain", "C": "Stereognosis", "B": "Crude touch", "D": "Temperature"}, "answer": "C"}, {"id": "Phys_L5_Q37", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 37, "stem": "Unconscious proprioceptive sensations are carried by which of the following?", "options": {"A": "Gracile and cuneate tracts", "C": "Lateral spinothalamic tracts", "B": "Ventral spinothalamic tract", "D": "Dorsal and ventral spinocerebellar tracts"}, "answer": "D"}, {"id": "Phys_L5_Q38", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 38, "stem": "About sensory lemnisci, which of the following is best describing it?", "options": {"A": "They are axons of 1st neurons after crossing.", "C": "Lateral lemnisci are axons of gracile and cuneate tracts", "B": "Spinal and medial lemnisci end in PVLNT", "D": "Trigeminal lemnisci terminate in inferior colliculi of midbrain"}, "answer": "B"}, {"id": "Phys_L5_Q39", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 5, "lesson_title": "Ascending Tract & Sensation From Hand & Neck", "q_num": 39, "stem": "Ventral spinothalamic tract is carrying which of the following sensations?", "options": {"A": "Pain", "C": "Sex orgasm", "B": "Temperature", "D": "Crude touch"}, "answer": "D"}, {"id": "Phys_L6_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 6, "lesson_title": "Limbic System", "q_num": 1, "stem": "The “Papez” circuit regulates:", "options": {"A": "Autonomic reactions", "C": "Muscle tone", "B": "Involuntary movement", "D": "Voluntary movement"}, "answer": "A"}, {"id": "Phys_L6_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 6, "lesson_title": "Limbic System", "q_num": 2, "stem": "Amygdala damage affects:", "options": {"A": "Auditory reflexes", "C": "Muscle strength", "B": "Muscle tone", "D": "Olfaction reflexes"}, "answer": "D"}, {"id": "Phys_L6_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 6, "lesson_title": "Limbic System", "q_num": 3, "stem": "Which of the following is an abnormal feeding behavior as eating papers?", "options": {"A": "Visual agnosia.", "C": "Tameness.", "B": "Omniphagia.", "D": "Placidity."}, "answer": "B"}, {"id": "Phys_L7_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 7, "lesson_title": "Speech", "q_num": 1, "stem": "What happens if Auditory association area 22 is specifically damaged on the left side?", "options": {"A": "The person will lose the ability to hear in both ears meaning of spoken speech", "C": "The person will be unable to understand the", "B": "The person will have difficulty distinguishing between low and high frequencies in space", "D": "The person can't detect the location of sounds"}, "answer": "C"}, {"id": "Phys_L7_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 7, "lesson_title": "Speech", "q_num": 2, "stem": "Which of the following statements s is correct regarding Exner’s region?", "options": {"A": "Is Representing the visual speech centers (area 18,19) b writing", "C": "Is essential for expression of speech by", "B": "Is lying in the temporal lobe to understand spoken words centers", "D": "It is a connection between sensory & motor"}, "answer": "C"}, {"id": "Phys_L7_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 7, "lesson_title": "Speech", "q_num": 3, "stem": "Which of the following statements is correct regarding Broca’s area?", "options": {"A": "It is the general interpretative area", "C": "It is essential for vocalization of speech", "B": "It represents the visual speech centers", "D": "It is located in the temporal lobe (area 22)"}, "answer": "C"}, {"id": "Phys_L7_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 7, "lesson_title": "Speech", "q_num": 4, "stem": "Difficulty understanding spoken words suggests damage to:", "options": {"A": "Auditory association area", "C": "Broca’s area", "B": "Visual association area", "D": "Wernicke’s area"}, "answer": "A"}, {"id": "Phys_L7_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 7, "lesson_title": "Speech", "q_num": 5, "stem": "The area responsible for understanding written and spoken language is:", "options": {"A": "Broca’s area", "C": "Auditory association area", "B": "Wernicke’s area", "D": "Prefrontal cortex"}, "answer": "B"}, {"id": "Phys_L7_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 7, "lesson_title": "Speech", "q_num": 6, "stem": "Which of the following is a motor speech center?", "options": {"A": "Exner’s area.", "C": "Frontal eye field area.", "B": "Hand-skilled area.", "D": "Occipital eye field area."}, "answer": "A"}, {"id": "Phys_L8_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 1, "stem": "Which of the following types of memory that lasts from few minutes up to days and is mediated through presynaptic facilitation?", "options": {"A": "Sensory memory", "C": "Short-term memory", "B": "Immediate memory", "D": "Long-term memory"}, "answer": "C"}, {"id": "Phys_L8_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 2, "stem": "Which of the following is best describing the consolidation of memory?", "options": {"A": "It is mediated by reverberating circuit", "C": "Depends on rehearsal of the same information", "B": "Minimal consolidation needs about 1–2 hours", "D": "Not affected by anesthesia 5 minutes before its processing"}, "answer": "C"}, {"id": "Phys_L8_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 3, "stem": "Which of the following is a key difference between short-term memory and long- term memory?", "options": {"A": "Short-term memory involves anatomical changes in synapses structural changes at synapses", "C": "Long-term memory requires permanent", "B": "Long-term memory depends only on temporary chemical changes amnesia", "D": "Short-term memory is always resistant to"}, "answer": "C"}, {"id": "Phys_L8_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 4, "stem": "A 19-year-old student studies physiology notes repeatedly and recalls the information weeks later. This enhanced memory retention is best explained by which of the following?", "options": {"A": "Increased activity of the amygdala nucleous", "C": "Rehearsal promoting long-term memory consolidation", "B": "Short-term memory consolidation", "D": "Selective serotonin reuptake in cerebellar nuclei"}, "answer": "C"}, {"id": "Phys_L8_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 5, "stem": "An experimental drug blocks protein synthesis in neurons immediately after a training session. Which of the following outcomes is most expected?", "options": {"A": "Immediate recall of learned material is enhanced", "C": "Consolidation occurs more quickly", "B": "Long-term memory formation is impaired", "D": "Retrograde amnesia for remote events"}, "answer": "B"}, {"id": "Phys_L8_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 6, "stem": "A 62-year-old man presents with inability to form new memories after a stroke, but older memories are intact. Which area is most likely affected?", "options": {"A": "Prefrontal cortex", "C": "Angular gyrus", "B": "Hippocampus", "D": "Somatosensory cortex"}, "answer": "B"}, {"id": "Phys_L8_Q7", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 7, "stem": "Which neurotransmitter has important role in short term memory?", "options": {"A": "GABA", "C": "Dopamine", "B": "Serotonin", "D": "Glycine"}, "answer": "B"}, {"id": "Phys_L8_Q8", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 8, "stem": "Is intended for storage of information over a long time:", "options": {"A": "Sensory memory", "C": "Long-term memory", "B": "Short-term memory", "D": "Amnesia"}, "answer": "C"}, {"id": "Phys_L8_Q9", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 9, "stem": "Loss of memory is among the first symptoms reported by patients suffering from Alzheimer’s disease. Which of the following is the mechanism of long-term memory?", "options": {"A": "Actual structural changes at the synapses", "C": "Blockage of K’ channels in neurons", "B": "Blockage of Ca” channels in cell membrane", "D": "Reverberating circuit or presynaptic facilitation"}, "answer": "A"}, {"id": "Phys_L8_Q10", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 10, "stem": "Releasing of serotonin chemical transmitter may be involved in the mechanism of which of the following?", "options": {"A": "Negative memory", "C": "Short-term memory.", "B": "Immediate memory", "D": "Long term memory."}, "answer": "C"}, {"id": "Phys_L8_Q11", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 11, "stem": "Serotonin release is involved in:", "options": {"A": "Negative memory", "C": "Short-term memory", "B": "Immediate memory", "D": "Long-term memory"}, "answer": "C"}, {"id": "Phys_L8_Q12", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 12, "stem": "Long-term memory mechanism:", "options": {"A": "Structural synapse changes", "C": "Potassium channel block", "B": "Calcium channel block", "D": "Reverberating circuits"}, "answer": "A"}, {"id": "Phys_L8_Q13", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 8, "lesson_title": "Memory", "q_num": 13, "stem": "Which of the following is a feature of memory?", "options": {"A": "Memory traces are inhibitors of memory.", "C": "Long-term memory is explained by reverberating circuits.", "B": "Negative memory is determined by limbic lobe.", "D": "Immediate memory is explained by increased protein synthesis."}, "answer": "B"}, {"id": "Phys_L9_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 9, "lesson_title": "Eye", "q_num": 1, "stem": "The center of the corneal reflex is present in which part of central nervous system?", "options": {"A": "Spinal cord", "C": "Pons", "B": "Medulla oblongata", "D": "Midbrain"}, "answer": "C"}, {"id": "Phys_L9_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 9, "lesson_title": "Eye", "q_num": 2, "stem": "Crystalline lens is characterized by which of the following?", "options": {"A": "Its anterior surface is more convex than posterior surface aerobically", "C": "Glucose is metabolized mostly by it", "B": "Obtains its O2 and nutrients from aqueous humor", "D": "Vascular transparent biconvex structure"}, "answer": "B"}, {"id": "Phys_L9_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 9, "lesson_title": "Eye", "q_num": 3, "stem": "Which of the following is characteristic of cornea?", "options": {"A": "Has relative dehydration", "C": "Has a 20 diopters of refractive power.", "B": "Rich in myelinated nerve fiber.", "D": "Vitamin B2 prevents corneal keratinization"}, "answer": "A"}, {"id": "Phys_L9_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 9, "lesson_title": "Eye", "q_num": 4, "stem": "Which of the following is characteristic of cornea?", "options": {"A": "it is hydrated", "C": "Has a 44 diopters of refractive power.", "B": "Rich in myelinated nerve fiber.", "D": "Vitamin B2 prevents corneal keratinization"}, "answer": "C"}, {"id": "Phys_L9_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 9, "lesson_title": "Eye", "q_num": 5, "stem": "The normal Intraocular pressure Is about which of the following?", "options": {"A": "15-20 mm/Hg", "C": "60-65 mm/Hg", "B": "40-45 mm/Hg", "D": "Less than 5 mm/Hg"}, "answer": "A"}, {"id": "Phys_L9_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 9, "lesson_title": "Eye", "q_num": 6, "stem": "Which of the following statements regarding intraocular pressure (IOP) is FALSE?", "options": {"A": "IOP is measured indirectly using a tonometer.", "C": "Decreased IOP causes relaxation of suspensory ligaments, increasing the lens' dioptric power.", "B": "Increased IOP enhances the accommodation process for near vision.", "D": "Capillary pressure in the choroid vessels contributes to IOP."}, "answer": "B"}, {"id": "Phys_L9_Q7", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 9, "lesson_title": "Eye", "q_num": 7, "stem": "Which factor is NOT responsible for maintaining corneal transparency?", "options": {"A": "Avascularity of the cornea.", "C": "High oxygen tension in the aqueous humor.", "B": "Regular arrangement of collagen bundles.", "D": "Absence of myelin sheath in the corneal nerve fibers."}, "answer": "C"}, {"id": "Phys_L10_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 1, "stem": "Which of the following is responsible for magnification of sound in the middle ear?", "options": {"A": "Round window", "C": "Eustachian tube", "B": "Tensor Tympani", "D": "Bony ossicles"}, "answer": "D"}, {"id": "Phys_L10_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 2, "stem": "Which of the following is responsible for equalization of pressure on the both sides of ear drum?", "options": {"A": "Round window", "C": "Eustachian tube", "B": "Tensor Tympani", "D": "Auditory auricles"}, "answer": "C"}, {"id": "Phys_L10_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 3, "stem": "Which of the following is the functions of middle ear?", "options": {"A": "Sound pressure magnification about 11 times", "C": "Tympanic reflex is caused by relaxation of stapedius muscle", "B": "Round window absorbs waves created in endolymph pressure magnification", "D": "Overcome inertia of perilymph by sound"}, "answer": "D"}, {"id": "Phys_L10_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 4, "stem": "Which of the following contributes to sound pressure magnification in the middle ear?", "options": {"A": "Size difference between tympanic membrane and oval window cells", "C": "Amplification inside cochlea by outer hair", "B": "Protective effect of tympanic reflex mechanism contraction", "D": "Damping action of stapedius muscle"}, "answer": "A"}, {"id": "Phys_L10_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 5, "stem": "A patient has fixation of the stapes footplate at the oval window (otosclerosis). Which function is most impaired?", "options": {"A": "Equalization of pressure in middle ear", "C": "Protection from loud noise", "B": "Transmission of sound to perilymph", "D": "Frequency discrimination in cochlea"}, "answer": "B"}, {"id": "Phys_L10_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 6, "stem": "The middle ear increases sound transmission to the cochlea mainly by which of the following?", "options": {"A": "Filtering high frequencies", "C": "Neural integration", "B": "Impedance matching", "D": "Vibration damping"}, "answer": "B"}, {"id": "Phys_L10_Q7", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 7, "stem": "Which of the following is one of the characteristic of tympanic membrane?", "options": {"A": "Highly damped", "C": "Flat shaped", "B": "Opaque", "D": "Poor resonator"}, "answer": "A"}, {"id": "Phys_L10_Q8", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 8, "stem": "Equalization of tympanic membrane pressure is by:", "options": {"A": "Oval window", "C": "Ear ossicles", "B": "Eustachian tube", "D": "Round window"}, "answer": "B"}, {"id": "Phys_L10_Q9", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 10, "lesson_title": "Ear", "q_num": 9, "stem": "Functions of the middle ear include which of the following?", "options": {"A": "Transmits sound wave through round window.", "C": "Tensor tympani pulls the footplate of stapes.", "B": "Eustachian tube facilitates ear drum motility.", "D": "Reduces sound pressure."}, "answer": "B"}, {"id": "Phys_L11_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 11, "lesson_title": "Vestibular Apparatus", "q_num": 1, "stem": "Rotatory Nystagmus shows two components…Which of the following describes them?", "options": {"A": "Slow & rapid in the same direction of rotation", "C": "Slow in opposite direction & rapid in same direction of rotation", "B": "Slow in same direction & rapid in opposite direction of rotation rotation", "D": "Slow & rapid in the opposite direction of"}, "answer": "C"}, {"id": "Phys_L11_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 11, "lesson_title": "Vestibular Apparatus", "q_num": 2, "stem": "During swimming under deep water, water presses in all the body by equal pressure. Which of the following receptors are important for orientation of body in this condition?", "options": {"A": "Retinae", "C": "Cristae", "B": "Maculae", "D": "Cochleae"}, "answer": "B"}, {"id": "Phys_L11_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 11, "lesson_title": "Vestibular Apparatus", "q_num": 3, "stem": "During head tilting forward and backward, which receptor is primarily responsible for detecting this linear acceleration due to gravity?", "options": {"A": "Crista ampullaris in semicircular canals", "C": "Organ of Corti in cochlea", "B": "Macula of utricle and saccule", "D": "Cupula in ampulla"}, "answer": "B"}, {"id": "Phys_L11_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 11, "lesson_title": "Vestibular Apparatus", "q_num": 4, "stem": "The hair cells in the macula of the utricle and saccule detect changes in which of the following?", "options": {"A": "Sound waves", "C": "Vibrations of the eardrum", "B": "Linear acceleration", "D": "Rotational acceleration of the head"}, "answer": "B"}, {"id": "Phys_L11_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 11, "lesson_title": "Vestibular Apparatus", "q_num": 5, "stem": "A patient with a unilateral vestibular lesion would most likely experience:", "options": {"A": "Bilateral tinnitus", "C": "Hearing loss in both ears", "B": "Unilateral vertigo", "D": "Blurred vision upon head movement"}, "answer": "B"}, {"id": "Phys_L12_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 12, "lesson_title": "Smell", "q_num": 1, "stem": "Binding of an odorant to its receptor in the olfactory cilia leads to which of the following?", "options": {"A": "Direct opening of ligand-gated Na+ channels", "C": "Activation of phospholipase C → IP3- mediated Ca2+ release", "B": "Activation of G-protein → ↑ cAMP → opening of Na+ channels K+ channels", "D": "Inhibition of adenylate cyclase → closure of"}, "answer": "B"}, {"id": "Phys_L12_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 12, "lesson_title": "Smell", "q_num": 2, "stem": "Odorants stimulate receptors by which of the following?", "options": {"A": "Decrease phosphodiesterase", "C": "Voltage-gated Ca2+ channels", "B": "G-protein activation", "D": "Inhibition of cyclic AMP"}, "answer": "B"}, {"id": "Phys_L13_Q1", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 13, "lesson_title": "Taste", "q_num": 1, "stem": "Which taste modality is mainly better felt at the tip of the tongue?", "options": {"A": "Sweet taste", "C": "Bitter taste", "B": "Meaty taste", "D": "Acidic taste"}, "answer": "A"}, {"id": "Phys_L13_Q2", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 13, "lesson_title": "Taste", "q_num": 2, "stem": "Sweetness taste buds are located at:", "options": {"A": "Posterior third of the tongue", "C": "Lateral tongue border", "B": "Anterolateral tongue", "D": "Tip of the tongue"}, "answer": "D"}, {"id": "Phys_L13_Q3", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 13, "lesson_title": "Taste", "q_num": 3, "stem": "Which taste modality is better felt at the edges of the tongue?", "options": {"A": "Sweet taste", "C": "Bitter taste", "B": "Meaty taste", "D": "Acidic taste"}, "answer": "D"}, {"id": "Phys_L13_Q4", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 13, "lesson_title": "Taste", "q_num": 4, "stem": "A patient has a lesion affecting the chorda tympani branch of the facial nerve. Which of the following sensations will be most affected?", "options": {"A": "Bitter taste from posterior tongue", "C": "Touch from anterior tongue", "B": "Sweet taste from anterior tongue", "D": "Salivation from parotid gland"}, "answer": "B"}, {"id": "Phys_L13_Q5", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 13, "lesson_title": "Taste", "q_num": 5, "stem": "Which of the following is the main mechanism for bitter taste perception?", "options": {"A": "Opening of ENaC sodium channels in cell membrane receptors", "C": "Activation of metabotropic glutamate", "B": "Activation of phospholipase C and release of intracellular Ca2+", "D": "Inhibition of cyclic nucleotide-gated channels"}, "answer": "B"}, {"id": "Phys_L13_Q6", "subj_id": "phys", "subj_name": "Physiology (Prev)", "short": "Phys", "lesson_num": 13, "lesson_title": "Taste", "q_num": 6, "stem": "The taste sensation is the first line of defense against toxic, putrefied or undesirable food. Which of the following is a character of taste receptors?", "options": {"A": "They are located mainly in lower surface of the tongue.", "C": "They are chemoreceptors that are stimulated by substances that dissolve in the saliva.", "B": "They progressively increase with advancing age.", "D": "They are mechanoreceptors that are stimulated by pressure of food particles."}, "answer": "C"}, {"id": "Anat_L1_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 1, "stem": "Which spinal nerve emerges above C6 vertebra?", "options": {"A": "C4", "C": "C6", "B": "C5", "D": "C7"}, "answer": "C"}, {"id": "Anat_L1_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 2, "stem": "At which level does the subarachnoid space of the spinal cord end?", "options": {"A": "S4", "C": "L4", "B": "L1", "D": "S2"}, "answer": "D"}, {"id": "Anat_L1_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 3, "stem": "Which of the following structures is a content of the spinal epidural space?", "options": {"A": "Vertebral artery", "C": "External vertebral venous plexus", "B": "Vertebral vein", "D": "Internal vertebral venous plexus"}, "answer": "D"}, {"id": "Anat_L1_Q4", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 4, "stem": "What is the main source of blood supply to the lower part of the spinal cord?", "options": {"A": "Posterior intercostal arteries", "C": "Arteria Radicularis Magna", "B": "Lumbar arteries", "D": "Deep cervical artery"}, "answer": "C"}, {"id": "Anat_L1_Q5", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 5, "stem": "How many cervical nerves are there compared to cervical vertebrae?", "options": {"A": "8 cervical nerves and 8 cervical vertebrae", "C": "8 cervical nerves and 7 cervical vertebrae", "B": "7 cervical nerves and 8 cervical vertebrae", "D": "7 cervical nerves and 7 cervical vertebrae"}, "answer": "C"}, {"id": "Anat_L1_Q6", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 6, "stem": "The stab wound in this patient injured the posterior spinal artery, what is its anatomical origin?", "options": {"A": "Lateral sacral artery", "C": "Posterior intercostal artery", "B": "Vertebral artery", "D": "Lumbar artery"}, "answer": "B"}, {"id": "Anat_L1_Q7", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 7, "stem": "What is the function of cervical enlargement?", "options": {"A": "Connection to the lumbar plexus", "C": "Increased blood flow to the spine", "B": "Formation of the brachial plexus", "D": "Protection of the spinal cord"}, "answer": "B"}, {"id": "Anat_L1_Q8", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 8, "stem": "A 70-year-old man suffers from prostatic carcinoma, metastasis to brain is commonly reached through which of the following structures?", "options": {"A": "Radicular veins", "C": "Internal vertebral venous plexus", "B": "Vertebral veins", "D": "Posterior median venous channel"}, "answer": "C"}, {"id": "Anat_L1_Q9", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 9, "stem": "Which spinal nerves exists above its corresponding vertebra?", "options": {"A": "C1 - C7", "C": "L1 - L5", "B": "T1 - T12", "D": "S1 - S5"}, "answer": "A"}, {"id": "Anat_L1_Q10", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 10, "stem": "years-old man with vascular lesion in the spinal cord of pure sensory manifestations; loss of vibration & position sense. what is the most probable occluded artery?", "options": {"A": "Anterior Spinal", "C": "Basilar", "B": "Posterior Spinal", "D": "Vertebral"}, "answer": "B"}, {"id": "Anat_L1_Q11", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 11, "stem": "A middle-aged worker injures his back after an explosion. His magnetic resonance imaging (MRI) scan shows that his spinal cord has shifted to the right because the lateral extensions of the pia mater were torn. Function of which of the following is most likely affected?", "options": {"A": "Filum terminale", "C": "Denticulate ligament", "B": "Coccygeal ligament", "D": "Choroid plexus"}, "answer": "C"}, {"id": "Anat_L1_Q12", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 12, "stem": "A 23-year-old jockey falls from her horse and complains of headache, backache, and weakness. Radiologic examination show blood in which of the following spaces if the internal vertebral venous plexus was ruptured?", "options": {"A": "Space deep to the pia mater.", "C": "Subdural space.", "B": "Space between the arachnoid and dura maters.", "D": "Epidural space."}, "answer": "D"}, {"id": "Anat_L1_Q13", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 13, "stem": "A 42-year-old woman with metastatic breast cancer is known to have tumors in the intervertebral foramina between the fourth and fifth cervical vertebrae and between the fourth and fifth thoracic vertebrae. Which of the following spinal nerves may be damaged?", "options": {"A": "Fourth cervical and fourth thoracic nerves.", "C": "Fourth cervical and fifth thoracic nerves.", "B": "Fifth cervical and fifth thoracic nerves.", "D": "Fifth cervical and fourth thoracic nerves."}, "answer": "D"}, {"id": "Anat_L1_Q14", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 14, "stem": "Lumbar puncture in new born Cerebrospinal fluid (CSF) is normally withdrawn from which of The following sites?", "options": {"A": "L1-L2 subarachnoid space.", "C": "L3-L4 subarachnoid space.", "B": "L2-L3 subarachnoid space.", "D": "L4-L5 subdural space."}, "answer": "C"}, {"id": "Anat_L1_Q15", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 15, "stem": "Which of the following spinal nerves emerges above the vertebral level of the tumor (T2 level)?", "options": {"A": "C8", "C": "T2", "B": "T1", "D": "T3"}, "answer": "B"}, {"id": "Anat_L1_Q16", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 16, "stem": "The spinal epidural space extends to which of the following vertebral levels?", "options": {"A": "L1", "C": "S2", "B": "L3", "D": "S3"}, "answer": "C"}, {"id": "Anat_L1_Q17", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 17, "stem": "A 52-year-old female patient complained of nausea, and vomiting with inability to walk without support. Her neurological examination showed limited abduction in her left eye and ataxic gait. Her brain MRI showed hydrocephalus as well as leptomeningeal thickening and contrast enhancement ent around the brainstem. T2- weighted spinal MR images revealed a diffuse hyperintense area between C2 and C7 in the spinal cord, consistent with spinal edema. Also a hyperintense lesions inside the thecal sac at L1 and L3 levels was present the case was diagnosed as metastatic Glioneuronal tumor. Spinal nerves between the upper and lower vertebral levels of the spinal edema include which of the following?", "options": {"A": "C1-C6", "C": "C2-C7", "B": "C2-C6", "D": "C3-C7"}, "answer": "D"}, {"id": "Anat_L1_Q18", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 18, "stem": "Choose from the above list more than one answer can be chosen: Structures that are present below the level of 2nd lumbar vertebra (L2).", "options": {"A": "Dura", "D": "Cauda equine", "B": "Conus medullaris", "E": "A, D", "C": "Denticulate ligament"}, "answer": "E"}, {"id": "Anat_L1_Q19", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 19, "stem": "Lumbar puncture is introduced in which of the following structure?", "options": {"A": "Spinal cord", "C": "Epidural space", "B": "Lumbar cistern", "D": "Filum terminale"}, "answer": "B"}, {"id": "Anat_L1_Q20", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 20, "stem": "year-old jockey falls from her horse and complains of headache, back ache and weakness. Radiological examination shows blood in which of the following spaces if the internal vertebral venous plexus was ruptured?", "options": {"A": "Epidural", "C": "Subpial", "B": "Subdural", "D": "Subarachnoid"}, "answer": "A"}, {"id": "Anat_L1_Q21", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 21, "stem": "50 years old man with vascular lesion in the spinal cord of pure sensory manifestations; loss of vibration & position sense. What is the most probable occluded artery?", "options": {"A": "Anterior Spinal", "C": "Basilar", "B": "Posterior Spinal", "D": "Vertebral"}, "answer": "B"}, {"id": "Anat_L1_Q22", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 22, "stem": "year-old soldier suffers a gunshot wound on the lower part of his back and is unable to move his legs. A neurologic examination and magnetic resonance imaging (MRI) scan reveal injury of the cauda equine. Which of the following is most likely damaged?", "options": {"A": "C8-S5", "C": "LI-S5", "B": "T2-S5", "D": "L2-S5"}, "answer": "D"}, {"id": "Anat_L1_Q23", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 23, "stem": "Which of the following provide the main blood supply of lumbar spinal segment of spinal cord?", "options": {"A": "Anterior spinal artery", "C": "Ascending cervical artery", "B": "Posterior spinal artery", "D": "Arteria radicularis magna"}, "answer": "D"}, {"id": "Anat_L1_Q24", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 24, "stem": "A patient is suspected of having bacterial meningitis. A lumbar puncture is performed to remove cerebrospinal fluid for analysis. The fluid would be removed from:", "options": {"A": "epidural space", "D": "subarachnoid space", "B": "spinal canal", "E": "intervertebral foramen", "C": "subdural space"}, "answer": "D"}, {"id": "Anat_L1_Q25", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 25, "stem": "Filum terminale is an extension from which of the following maters?", "options": {"A": "Dura.", "C": "Pia", "B": "Arachnoid.", "D": "Denticulate."}, "answer": "C"}, {"id": "Anat_L1_Q26", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 26, "stem": "A-65-year-old man had prostate carcinoma. Which of the following pathways is responsible for its spread to the brain?", "options": {"A": "Internal vertebral venous plexus.", "C": "External vertebral venous plexus.", "B": "Vertebro – basilar system.", "D": "Lymph drainage from prostate"}, "answer": "A"}, {"id": "Anat_L1_Q27", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 27, "stem": "year-old female patient presented to the emergency department with weakness of the lower limbs followed with acute onset of flaccid quadriplegia. There was loss of skin sensation below T2 vertebral level tendon reflexes were reduced. MRI of spines revealed a posterior epidural hematoma from T2 to T3 level with spinal cord compression. In this case, which of the following can be a possible source of hematoma?", "options": {"A": "Post. Redicular artery", "C": "internal vertebral venous plexus", "B": "Intervertbral veins", "D": "Arteria redicularis magna"}, "answer": "C"}, {"id": "Anat_L1_Q28", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 28, "stem": "Which of the spinal nerve emerges just above the level spinal injury reported in the MRI (T2 level)?", "options": {"A": "C8", "C": "T2", "B": "T1", "D": "T3"}, "answer": "B"}, {"id": "Anat_L1_Q29", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 29, "stem": "What is the type of the nerve that emerges just below the vertebral level of spinal injury reported in the MRI (T2 level)?", "options": {"A": "Motor and sensory", "C": "Sensory and autonomic", "B": "Motor and autonomic", "D": "Motor , Sensory and autonomic"}, "answer": "D"}, {"id": "Anat_L1_Q30", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 30, "stem": "The spinal dura extends from the level of the foramen magnum to the level of which vertebra?", "options": {"A": "First lumbar", "D": "Fifth sacral", "B": "Third lumbar", "E": "First coccygeal", "C": "Second sacral"}, "answer": "C"}, {"id": "Anat_L1_Q31", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 31, "stem": "Bleeding from internal vertebral venous plexus leads to collection of blood in which meningeal space?", "options": {"A": "Epidural space.", "C": "Subarachnoid space.", "B": "Subdural space.", "D": "Lumbar cistem"}, "answer": "A"}, {"id": "Anat_L1_Q32", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 32, "stem": "In lumbar puncture, the cerebrospinal fluid (CSF) is normally withdrawn from which of the following spaces?", "options": {"A": "Epidural space.", "C": "Subarachnoid space.", "B": "Subdural space.", "D": "Space between the arachnoid and dura."}, "answer": "C"}, {"id": "Anat_L1_Q33", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 33, "stem": "[A] year-old jockey falls from her horse and complains of headache, backache, and weakness. Radiologic examination revealed that the internal vertebral venous plexus was ruptured, so blood is collected in which of the following spaces?", "options": {"A": "Space deep to the pia mater.", "C": "Epidural space.", "B": "Subdural space", "D": "Subarachnoid space."}, "answer": "C"}, {"id": "Anat_L1_Q34", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 34, "stem": "When performing a lumbar puncture, from which space is the cerebrospinal fluid (CSF) collected?", "options": {"A": "Sub pial", "C": "Epidural", "B": "Subarachnoid", "D": "Subdural"}, "answer": "B"}, {"id": "Anat_L1_Q35", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 35, "stem": "A middle-age coal miner injures his back after an accidental explosion. His magnetic resonance imaging (MRI) scan reveals that his spinal cord has shifted to the right because the lateral extensions of the pia mater were torn. Function of which of the following structures is most likely impaired?", "options": {"A": "Internal terminal wire", "C": "Choroid plexus", "B": "Denticulate ligament", "D": "Coccygeal ligament"}, "answer": "B"}, {"id": "Anat_L1_Q36", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 36, "stem": "Lumbar cistern terminates at which vertebral level?", "options": {"A": "L1", "C": "S2", "B": "L3", "D": "First coccygeal piece"}, "answer": "C"}, {"id": "Anat_L1_Q37", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 37, "stem": "A 21-years-old woman underwent spinal anesthesia for emergent caesarian section during which she felt radiating pain in left lower limb. The next day she developed manifestation of spinal cord injury: numbness and weakness in her left lower limb. Most probably the injury happened due to introduction of the puncture needle at which vertebral level?", "options": {"A": "T12-L1", "C": "L3-L4", "B": "L2-L3", "D": "L4-L5"}, "answer": "A"}, {"id": "Anat_L1_Q38", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 38, "stem": "Which of the following arteries provides a supply to the lumbar spinal segments?", "options": {"A": "Anteriorly the cerebellum", "C": "lateral sacral", "B": "Great radicular artery", "D": "Ascending cervical"}, "answer": "B"}, {"id": "Anat_L1_Q39", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 39, "stem": "A patient has a spinal cord injury that primarily affects motor function and the sense of pain and temperature, while the sense of touch and body position remains largely unaffected. Which artery is most likely involved?", "options": {"A": "Anterior Spinal", "C": "Posterior Spinal", "B": "Basilar", "D": "Vertebral"}, "answer": "A"}, {"id": "Anat_L1_Q40", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 40, "stem": "Which of the following isn't a content of the subarachnoid space?", "options": {"A": "CSF", "C": "Spinal arteries", "B": "Arachnoid trabeculae", "D": "Internal vertebral plexus"}, "answer": "D"}, {"id": "Anat_L1_Q41", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 41, "stem": "A patient undergoes a magnetic resonance imaging (MRI) following spinal trauma. The scan reveals a leftward displacement of the spinal cord. This finding is due to the tearing of the lateral ligamentous structures that stabilize the cord within the vertebral canal. Which specific structure is most likely injured?", "options": {"A": "Filum terminale", "C": "Coccygeal ligament", "B": "Choroid plexus", "D": "Denticulate ligament"}, "answer": "D"}, {"id": "Anat_L1_Q42", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 42, "stem": "The cerebrospinal fluid (CSF) is normally withdrawn from which of the following space?", "options": {"A": "Epidural", "C": "Subarachnoid", "B": "Subdural", "D": "Subpial"}, "answer": "C"}, {"id": "Anat_L1_Q43", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 43, "stem": "After a back trauma a patient, suffered rupture of the internal venous plexus. In which of the following spaces is the blood collected?", "options": {"A": "Epidural", "C": "Subarachnoid", "B": "Subdural", "D": "Subpial"}, "answer": "A"}, {"id": "Anat_L1_Q44", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 44, "stem": "A 44-year-old male with metastatic prostate cancer that affects the intervertebral foramina between the fourth and fifth cervical vertebrae and between the fourth and fifth thoracic vertebrae. Which of the following spinal nerves may be damaged?", "options": {"A": "5th cervical and 5th thoracic.", "C": "4th cervical and 4th thoracic.", "B": "4th cervical and 5th thoracic.", "D": "5th cervical and 4th thoracic."}, "answer": "D"}, {"id": "Anat_L1_Q45", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 45, "stem": "A 35-year-old male had a car accident with a cut in his spinal cord, the neurosurgeon revealed a torn thin thread extending from the pia mater and attached to the back of the coccyx. What is this torn structure?", "options": {"A": "Denticulate ligament.", "C": "Linea splendens.", "B": "Tectorial membrane.", "D": "Filum terminal."}, "answer": "D"}, {"id": "Anat_L1_Q46", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 46, "stem": "Which structure forms the termination of the spinal cord in adults?", "options": {"A": "Conus medullaris", "C": "Filum terminale", "B": "Cauda equina", "D": "Lumbosacral enlargement"}, "answer": "A"}, {"id": "Anat_L1_Q47", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 47, "stem": "At what vertebral level does the spinal cord typically end in adults?", "options": {"A": "L1-L2", "C": "L3-L4", "B": "L2-L3", "D": "L4-L5"}, "answer": "A"}, {"id": "Anat_L1_Q48", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 48, "stem": "A 25-year-old female patient who was in a motorcycle accident arrived at the emergency department with complaints of weakness in her lower limbs and a loss of skin sensation. Upon examination, reduced bilateral tendon reflexes were observed. Further investigation with an MRI of the lumbar spine revealed the presence of a posterior epidural hematoma extending from the L1 to L3 level, causing compression of the spinal cord. In the same patient, the hematoma is located in the epidural space. Which of the following correctly describes the boundaries of the epidural space in the vertebral canal?", "options": {"A": "Between the dura mater and arachnoid mater", "C": "Between the dura mater and vertebrae", "B": "Between the arachnoid mater and pia mater", "D": "Between the pia mater and the spinal cord"}, "answer": "C"}, {"id": "Anat_L1_Q49", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 49, "stem": "The bilateral lower limb weakness in this patient is most likely due to injury of which region of the spinal cord grey matter?", "options": {"A": "Posterior horn", "C": "Lateral horn", "B": "Anterior horn", "D": "Grey commissure"}, "answer": "B"}, {"id": "Anat_L1_Q50", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 50, "stem": "The epidural hematoma is located posteriorly in this patient. Which blood vessel is most likely involved in the formation of a posterior spinal epidural hematoma?", "options": {"A": "Anterior spinal artery", "C": "Internal vertebral venous plexus", "B": "Posterior spinal artery", "D": "Radicular arteries"}, "answer": "C"}, {"id": "Anat_L1_Q51", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 51, "stem": "In this case, if the MRI shows a lateral shift of the spinal cord to the left. Which of the following structures might have been torn to cause this deviation?", "options": {"A": "Posterior longitudinal ligament", "C": "Denticulate ligaments", "B": "Tectorial membrane", "D": "Nuchal ligament"}, "answer": "C"}, {"id": "Anat_L1_Q52", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 52, "stem": "In this case, If the MRI shows a lateral shift of the spinal cord to the left due to a tear in the denticulate ligaments, how many pairs of tooth-like projections do these ligaments have?", "options": {"A": "19", "C": "28", "B": "21", "D": "33"}, "answer": "B"}, {"id": "Anat_L1_Q53", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 53, "stem": "A lumbar puncture is needed for CSF assessment in spinal cord disease, but is contraindicated in cases of cord compression. Between which two vertebrae is it safest to perform a lumbar puncture in adults?", "options": {"A": "T12-L1", "C": "L3-L4", "B": "L1-L2", "D": "S1-S2"}, "answer": "C"}, {"id": "Anat_L1_Q54", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 54, "stem": "Cerebrospinal fluid (CSF) is normally withdrawn from which of the following spaces?", "options": {"A": "Space between the spinal cord and the pia mater", "C": "Space between the arachnoid and pia maters", "B": "Space between the arachnoid and dura maters mater", "D": "Space between the vertebral canal and dura"}, "answer": "C"}, {"id": "Anat_L1_Q55", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 55, "stem": "A 45-year-old male patient arrived at the emergency department with hypotension and loss of consciousness following a motor vehicle accident. The initial trauma workup included a computed tomography (CT) scan of the cervical spine, which revealed cervical spine injuries and a complete transection of the spinal cord at the C6 level. Despite these findings, laboratory studies and cerebrospinal fluid analysis showed normal results. The patient was immediately prepared for surgery to stabilize the fractures. During surgery to repair the cervical fractures, which structure serves as a landmark between the anterior and posterior rootlets of spinal nerves?", "options": {"A": "Posterior longitudinal ligament", "C": "Filum terminale", "B": "Denticulate ligament", "D": "Conus medullaris"}, "answer": "B"}, {"id": "Anat_L1_Q56", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 56, "stem": "Which vertebral level is the most appropriate location for lumbar puncture?", "options": {"A": "T12 to L1", "C": "L2 to L3", "B": "L1 to L2", "D": "L4 to L5"}, "answer": "D"}, {"id": "Anat_L1_Q57", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 57, "stem": "The arteria radicularis magna, which supports the spinal arteries, arises from:", "options": {"A": "Ascending cervical artery", "C": "Vertebral artery", "B": "Lateral sacral artery", "D": "Lower posterior intercostal arteries"}, "answer": "D"}, {"id": "Anat_L1_Q58", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 58, "stem": "The spinal cord is fixed inferiorly by a thin thread extending from the pia mater to the back of coccyx. What is its name?", "options": {"A": "Membrana tectoria", "C": "Filum terminal", "B": "Denticulate ligament", "D": "Linea splendens"}, "answer": "C"}, {"id": "Anat_L1_Q59", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 1, "lesson_title": "Spinal Cord", "q_num": 59, "stem": "After a back trauma, a patient develops a hemorrhage in the spinal epidural space. Which structure was most likely injured to cause this bleeding?", "options": {"A": "Arachnoid granulations", "C": "Posterior spinal artery", "B": "Anterior spinal artery", "D": "Internal vertebral venous plexus"}, "answer": "D"}, {"id": "Anat_L2_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 2, "lesson_title": "Brain Stem Nuclei", "q_num": 1, "stem": "The cochlear nuclei are located in which part of the brainstem?", "options": {"A": "Midbrain", "C": "Medulla", "B": "Pontomedullary junction", "D": "Spinal cord"}, "answer": "B"}, {"id": "Anat_L2_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 2, "lesson_title": "Brain Stem Nuclei", "q_num": 2, "stem": "The vestibular nuclei of the brainstem receive input from which nerve?", "options": {"A": "Trigeminal nerve", "C": "Vestibulocochlear nerve", "B": "Facial nerve", "D": "Glossopharyngeal nerve"}, "answer": "C"}, {"id": "Anat_L2_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 2, "lesson_title": "Brain Stem Nuclei", "q_num": 3, "stem": "A neurological exam is performed on a patient by touching the cornea with a piece of cotton on one side. There is no response in either eye. Which of the following is the site of lesion in this case?", "options": {"A": "Optic nerve", "C": "Trigeminal nerve", "B": "Vagus nerve", "D": "Oculomotor nerve"}, "answer": "C"}, {"id": "Anat_L3_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 3, "lesson_title": "Cerebellum", "q_num": 1, "stem": "What type of fibers are found in the middle cerebellar peduncle?", "options": {"A": "Efferent fibers to the thalamus", "C": "Afferent fibers from the spinal cord", "B": "Afferent fibers from the pons", "D": "Efferent fibers to the pons"}, "answer": "B"}, {"id": "Anat_L3_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 3, "lesson_title": "Cerebellum", "q_num": 2, "stem": "A 62-year-old male presents with unsteady gait (ataxia) and intention tremor. Imaging reveals a mass lesion in the cerebellum. During surgery, the neurosurgeon must navigate the main bundles of white matter that connect the cerebellum to the brainstem to assess the extent of the lesion. Which anatomical term correctly identifies these large white matter tracts?", "options": {"A": "Nuclei", "C": "Tegmentum", "B": "Peduncles", "D": "Tectum"}, "answer": "B"}, {"id": "Anat_L3_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 3, "lesson_title": "Cerebellum", "q_num": 3, "stem": "A 60-year-old male with a history of hypertension presents with dysmetria and ataxia. Imaging confirms a mass lesion centered within the deep cerebellar white matter, threatening the primary outflow tract. Which anatomical term correctly identifies this major efferent white matter tract to different areas of brain?", "options": {"A": "Superior Cerebellar Peduncle", "C": "Middle Cerebellar Peduncle", "B": "Inferior Cerebellar Peduncle", "D": "Cerebellar Tectum"}, "answer": "A"}, {"id": "Anat_L4_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 4, "lesson_title": "Diencephalon", "q_num": 1, "stem": "Which of the following refers to the pulvinar?", "options": {"A": "Ovid grey mass in diencephalon", "C": "Posterior expanded part of thalamus", "B": "Medial surface of wall of third ventricle", "D": "Anterior narrow end of thalamus"}, "answer": "C"}, {"id": "Anat_L4_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 4, "lesson_title": "Diencephalon", "q_num": 2, "stem": "Which of the following is part of the diencephalon?", "options": {"A": "Thalamus", "C": "Cerebral peduncles", "B": "Cerebral aqueduct", "D": "Corpus callosum"}, "answer": "A"}, {"id": "Anat_L4_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 4, "lesson_title": "Diencephalon", "q_num": 3, "stem": "A 55-year-old man represents with obstruction of blood supply to hypothalamus. Which of the following structures is intact with normal function?", "options": {"A": "Optic chiasma", "C": "Hypophysis cerebri", "B": "Mammillary body", "D": "Pineal gland"}, "answer": "D"}, {"id": "Anat_L4_Q4", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 4, "lesson_title": "Diencephalon", "q_num": 4, "stem": "A 33-year-old male patient suffers from intracranial tumour that compresses the epithalamus. Which of the following structures is least affected?", "options": {"A": "Medial geniculate body", "C": "Posterior commissure", "B": "Pineal gland", "D": "Habenular nucleus"}, "answer": "A"}, {"id": "Anat_L4_Q5", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 4, "lesson_title": "Diencephalon", "q_num": 5, "stem": "The pineal gland is located in which part of the diencephalon?", "options": {"A": "Thalamus", "C": "Epithalamus", "B": "Subthalamus", "D": "Hypothalamus"}, "answer": "C"}, {"id": "Anat_L4_Q6", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 4, "lesson_title": "Diencephalon", "q_num": 6, "stem": "The medial surface of thalamus:", "options": {"A": "Forms lateral wall of 3rd ventricle", "D": "All of the above", "B": "Is limited inferiorly by hypothalamic sulcus", "E": "A & B only", "C": "Is connected to the opposite surface by interthalamic adhesions"}, "answer": "D"}, {"id": "Anat_L4_Q7", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 4, "lesson_title": "Diencephalon", "q_num": 7, "stem": "Which of the following structures is a part of hypothalamus?", "options": {"A": "Corpus pineale", "C": "Infundibulum", "B": "Corpus geniculatum laterale", "D": "Inferior colliculi"}, "answer": "C"}, {"id": "Anat_L4_Q8", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 4, "lesson_title": "Diencephalon", "q_num": 8, "stem": "A 32-year-old male patient suffers from intracranial tumour that compresses the epithalamus. Which of the following structure is affected?", "options": {"A": "Medial geniculate body.", "C": "Pulvinar.", "B": "Lateral geniculate body.", "D": "Habenular nucleus."}, "answer": "D"}, {"id": "Anat_L5_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 1, "stem": "Cerebral aqueduct connects which of the following?", "options": {"A": "cerebellum & midbrain", "C": "third ventricles & 4th ventricles", "B": "cerebellum & pons", "D": "4th ventricle & subarachnoid space"}, "answer": "C"}, {"id": "Anat_L5_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 2, "stem": "Which artery supplies choroid plexus of the third ventricle?", "options": {"A": "anterior choroidal", "C": "posterior inferior cerebellar", "B": "posterior choroidal", "D": "Middle cerebral"}, "answer": "A"}, {"id": "Anat_L5_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 3, "stem": "Foramen of Monro connects:", "options": {"A": "4th ventricle to lateral ventricle", "C": "3rd ventricle to cerebral aqueduct", "B": "3rd ventricle to 4th ventricle", "D": "3rd ventricle to lateral ventricle"}, "answer": "D"}, {"id": "Anat_L5_Q4", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 4, "stem": "shares in the roof of the third ventricle?", "options": {"A": "Choroid plexus", "C": "Mamillary bodies", "B": "Cerebral aqueduct", "D": "Optic chiasma"}, "answer": "A"}, {"id": "Anat_L5_Q5", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 5, "stem": "The third ventricle communicates with the fourth ventricle through:", "options": {"A": "Cerebral aqueduct (of Sylvius)", "C": "Foramen of Magendie", "B": "Interventricular foramen (of Monro)", "D": "Central canal"}, "answer": "A"}, {"id": "Anat_L5_Q6", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 6, "stem": "Which of the following structures lies posterior to the third ventricle?", "options": {"A": "Interventricular foramen", "C": "Pineal gland", "B": "Lamina terminalis", "D": "Mammillary bodies"}, "answer": "C"}, {"id": "Anat_L5_Q7", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 7, "stem": "Floor of third ventricle is formed by:", "options": {"A": "Pineal gland", "C": "Choroid plexus", "B": "Mammillary body", "D": "Vagal trigone"}, "answer": "B"}, {"id": "Anat_L5_Q8", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 8, "stem": "The third ventricle is connected the lateral ventricle through:", "options": {"A": "Foramen of Luschka", "C": "Foramen of Monro", "B": "Foramen of Magendie", "D": "Aqueduct of Sylvius"}, "answer": "C"}, {"id": "Anat_L5_Q9", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 9, "stem": "The cranial part of the neural tube is represented in adult by:", "options": {"A": "laminal terminals", "D": "stria mudullaris", "B": "filum terminalis", "E": "Pineal gland", "C": "stria terminalis"}, "answer": "A"}, {"id": "Anat_L5_Q10", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 10, "stem": "The communication between lateral ventricles and third ventricles through which of the following structure?", "options": {"A": "Arachnoid villi", "C": "Foramen of Magendie", "B": "Foramen of Luschka", "D": "Foramen of Monro"}, "answer": "D"}, {"id": "Anat_L5_Q11", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 5, "lesson_title": "Third Ventricle", "q_num": 11, "stem": "An obstruction in interventricular foramen of Monro would interfere with the flow of C.S.F into?", "options": {"A": "Lateral", "C": "Fourth", "B": "Third", "D": "Lumber cistern"}, "answer": "B"}, {"id": "Anat_L6_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 6, "lesson_title": "Limbic", "q_num": 1, "stem": "A 65-year-old patient presents with early-stage Alzheimer's disease (AD), affecting structures within the limbic system and associated cortical gyri, would be expected to be damaged?", "options": {"A": "Angular", "C": "Postcentral", "B": "Cingulate", "D": "Precentral"}, "answer": "B"}, {"id": "Anat_L6_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 6, "lesson_title": "Limbic", "q_num": 2, "stem": "A 65-year-old patient presents with early-stage Alzheimer's disease (AD), affecting structures within the limbic system and associated cortical gyri. Which of the following cortical structures would be expected to normally function?", "options": {"A": "Hippocampus", "C": "Precentral Gyrus", "B": "Cingulate Gyrus", "D": "Para hippocampal gyrus"}, "answer": "C"}, {"id": "Anat_L6_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 6, "lesson_title": "Limbic", "q_num": 3, "stem": "A 72-year-old woman presents with progressive memory loss, difficulty in recognizing family members, and disorientation for the past two years. Magnetic resonance imaging (MRI) of her brain reveals significant atrophy of the hippocampus with sparing of certain white matter tracts. Which of the following white matter structures, formed by hippocampal cells, is most likely spared in this case?", "options": {"A": "Alveus", "C": "Fornix", "B": "Cingulum", "D": "Arcuate fasciculus"}, "answer": "A"}, {"id": "Anat_L8_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 8, "lesson_title": "Cerebrum Internal Structures", "q_num": 1, "stem": "What is the type of fibers in corpus callosum?", "options": {"A": "Association", "C": "Projection", "B": "Commissural", "D": "Ascending"}, "answer": "B"}, {"id": "Anat_L8_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 8, "lesson_title": "Cerebrum Internal Structures", "q_num": 2, "stem": "The corpus callosum connects which parts of the brain?", "options": {"A": "Left and right hemispheres", "C": "Cerebellum and spinal cord", "B": "Cerebral cortex and brainstem", "D": "Frontal and occipital lobes in the same hemisphere"}, "answer": "A"}, {"id": "Anat_L8_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 8, "lesson_title": "Cerebrum Internal Structures", "q_num": 3, "stem": "Which type of white matter tract connects different lobes within the same hemisphere?", "options": {"A": "Projection fibers", "C": "Association fibers", "B": "Commissural fibers", "D": "Corticospinal fibers"}, "answer": "C"}, {"id": "Anat_L8_Q4", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 8, "lesson_title": "Cerebrum Internal Structures", "q_num": 4, "stem": "The corpus striatum includes ..........", "options": {"A": "Caudate and putamen", "C": "Caudate and claustrum", "B": "Caudate and amygdaloid", "D": "Caudate and fornix"}, "answer": "A"}, {"id": "Anat_L8_Q5", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 8, "lesson_title": "Cerebrum Internal Structures", "q_num": 5, "stem": "The caudate nucleus is closely related to which ventricle?", "options": {"A": "Third ventricle", "C": "Lateral ventricle", "B": "Fourth ventricle", "D": "Cerebral aqueduct"}, "answer": "C"}, {"id": "Anat_L8_Q6", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 8, "lesson_title": "Cerebrum Internal Structures", "q_num": 6, "stem": "Which structure separates the caudate nucleus from the lentiform nucleus?", "options": {"A": "External capsule", "C": "Thalamus", "B": "Internal capsule", "D": "Claustrum"}, "answer": "B"}, {"id": "Anat_L8_Q7", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 8, "lesson_title": "Cerebrum Internal Structures", "q_num": 7, "stem": "Forceps minor is the fiber derived from which part corpus callosum?", "options": {"A": "Genu", "C": "Trunk", "B": "Rostrum", "D": "Splenium"}, "answer": "A"}, {"id": "Anat_L10_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 1, "stem": "An obstruction in interventricular foramen of monro would interfere with the flow of C.S.F into which of the following ventricles?", "options": {"A": "Lateral", "C": "Fourth", "B": "Third", "D": "Lumber cistern"}, "answer": "B"}, {"id": "Anat_L10_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 2, "stem": "How the CSF passes through cerebral aqueduct of Sylvius?", "options": {"A": "From Lateral to third", "C": "From Fourth to third", "B": "From Third to fourth", "D": "From fourth to subarachnoid"}, "answer": "B"}, {"id": "Anat_L10_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 3, "stem": "CSF flows from the lateral ventricle to the third ventricle through which of the following foramina?", "options": {"A": "Magendie", "C": "Monro", "B": "Luschka", "D": "Aqueduct of sylvius"}, "answer": "C"}, {"id": "Anat_L10_Q4", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 4, "stem": "An obstruction in the interventricular foramen would interfere with the flow of CSF into Which Of the following?", "options": {"A": "Lateral ventricle.", "C": "Fourth ventricle.", "B": "Third ventricle.", "D": "Subarachnoid space of the spinal cord."}, "answer": "B"}, {"id": "Anat_L10_Q5", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 5, "stem": "A 48 year old mise presented with urinary retention, loss of sensation in the lower limbs and inability to walk, increased lower limb deep tendon reflexes, sensory loss below the thoracic level. The patient eventually developed hydrocephalus combined with altered consciousness. Magnetic resonance imaging demonstrated the presence of a soft tissue mass at the T2 level with epidural invasion and spinal canal compression. Biopsy examination of the tissue confirmed that it was a Giant cell tumors. The patient experienced a sudden loss of consciousness due to an acute episode of obstructive hydrocephalus manifested by ventricular dilatation including the 4th ventricle. In the previous case, most probably hydrocephalus occurred due to obstruction of which of The following?", "options": {"A": "Central canal", "C": "Interventricular foramen", "B": "Foramen of Magendi", "D": "Cerebral aqueduct"}, "answer": "B"}, {"id": "Anat_L10_Q6", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 6, "stem": "An infant was found to have hydrocephalus. Studies revealed that the hydrocephalus was caused because CSF could not get out of the third ventricle. The blocked passage was the:", "options": {"A": "central canal", "D": "foramen of lushka", "B": "cerebral aqueduct", "E": "foramen of magendi", "C": "interventricular foramen"}, "answer": "B"}, {"id": "Anat_L10_Q7", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 7, "stem": "The cerebrospinal fluid (CSF) leaves the subarachnoid space to enter the blood stream through:", "options": {"A": "Choroid plexus", "D": "Foramina of lushka and Magendi", "B": "Subarachenoid cistern", "E": "Arachenoid villi and granulations", "C": "Ependymal lining of central canal"}, "answer": "E"}, {"id": "Anat_L10_Q8", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 8, "stem": "Projection of arachnoid to dura mater is called:", "options": {"A": "Blood brain barrier", "D": "Lymphatic vessels", "B": "Choroid plexus", "E": "Leptomeninges", "C": "Arachnoid villi"}, "answer": "C"}, {"id": "Anat_L10_Q9", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 9, "stem": "CSF is principally secreted by which?", "options": {"A": "Arachnoid granulation", "D": "Sub arachnoid trabeculne", "B": "Choroid plexus", "E": "Floor of IV ventricle", "C": "Straight sinus"}, "answer": "B"}, {"id": "Anat_L10_Q10", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 10, "stem": "Hydrocephalus is abnormal dilatation of the ventricles of the brain due to:", "options": {"A": "Lymphatic exudation the subarachnoid space", "C": "Obstruction of CSF circulation", "B": "Incomplete closure of the fetal neural tube", "D": "Inflammation of the brain parenchyma"}, "answer": "C"}, {"id": "Anat_L10_Q11", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 11, "stem": "During a neuroanatomy lab session, a second-year medical student is examining a horizontal section of a fresh human brain sample. The student identifies a thin, irregular sheet of gray matter that is situated lateral to the lentiform nucleus and distinctly separated from the lentiform nucleus by the white matter of the external capsule. Which structure is the student observing?", "options": {"A": "Caudate Nucleus", "C": "Putamen", "B": "Claustrum", "D": "Amygdaloid Body"}, "answer": "B"}, {"id": "Anat_L10_Q12", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 12, "stem": "During a neuroanatomy lab session, a medical student is examining the white matter of cerebrum. He identified the fibers that connects different cortical areas in the same cerebral hemisphere. What is the type of these fibers?", "options": {"A": "Association", "C": "Projection", "B": "Commissural", "D": "Tract"}, "answer": "A"}, {"id": "Anat_L10_Q13", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 13, "stem": "During a neuroanatomy lab session, a second-year medical student is examining a coronal section of a fresh human brain sample. The student identifies a small nucleus at the end of tail of the caudate nucleus. Which structure is the student observing?", "options": {"A": "Putamen", "C": "Lentiform nucleus", "B": "Claustrum", "D": "Amygdaloid Body"}, "answer": "D"}, {"id": "Anat_L10_Q14", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 14, "stem": "During a neuroanatomy lab session, a medical student is examining the white matter of cerebrum. He identified the fibers that connects same cortical areas in both cerebral hemispheres. what is the type of these fibers?", "options": {"A": "Associate", "C": "Projection", "B": "Commissural", "D": "Tract"}, "answer": "B"}, {"id": "Anat_L10_Q15", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 15, "stem": "Corpus striatum is formed by which of the following structures?", "options": {"A": "Putamen and globus pallidus", "C": "Caudate and globus pallidus", "B": "Thalamus and lentiform", "D": "Caudate and Putamen"}, "answer": "D"}, {"id": "Anat_L10_Q16", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 16, "stem": "A 25-year-old patient undergoes MRI for headaches. The scan reveals tumor in the lateral ventricle, compressing the surrounding structure. Which structure is most likely affected?", "options": {"A": "Caudate nucleus", "C": "Internal capsule", "B": "Thalamus", "D": "Putamen"}, "answer": "A"}, {"id": "Anat_L10_Q17", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 10, "lesson_title": "Cerebrospinal Fluid Circulation", "q_num": 17, "stem": "CSF flow from the lateral ventricle to the third ventricle through which of the following foramina?", "options": {"A": "Magendie", "C": "Monro", "B": "Luschka", "D": "Aqueduct of sylvius"}, "answer": "C"}, {"id": "Anat_L11_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 11, "lesson_title": "Dural Venous Sinuses", "q_num": 1, "stem": "During childbirth, an excessive anteroposterior compression of the head tears the anterior attachment of the falx cerebri to the frontal bone with subsequent profuse bleeding. This bleeding is likely to be from which of the following venous sinuses?", "options": {"A": "occipital sinus", "D": "superior sagittal sinus", "B": "sigmoid sinus", "E": "transverse sinus", "C": "straight sinus"}, "answer": "D"}, {"id": "Anat_L11_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 11, "lesson_title": "Dural Venous Sinuses", "q_num": 2, "stem": "The straight sinus connects which two venous sinuses?", "options": {"A": "Cavernous sinus and transverse sinus", "C": "Inferior sagittal sinus and transverse sinus", "B": "Superior sagittal sinus and transverse sinus", "D": "Inferior sagittal sinus and superior sagittal sinus"}, "answer": "C"}, {"id": "Anat_L21_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 21, "lesson_title": "Cervical Fascia", "q_num": 1, "stem": "The investing layer of the cervical fascia encloses which of the following structures?", "options": {"A": "Sternocleidomastoid and trapezius muscles", "C": "Carotid artery and internal jugular vein", "B": "Thyroid gland and trachea", "D": "Esophagus and pharynx"}, "answer": "A"}, {"id": "Anat_L21_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 21, "lesson_title": "Cervical Fascia", "q_num": 2, "stem": "Which structure lies immediately deep to the pretracheal fascia in the neck?", "options": {"A": "Carotid sheath", "C": "Sternocleidomastoid muscle", "B": "Thyroid gland", "D": "Pharynx"}, "answer": "B"}, {"id": "Anat_L21_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 21, "lesson_title": "Cervical Fascia", "q_num": 3, "stem": "During an operation on thyroid gland the surgeon needs to open the deep fascia that encloses the gland and fixes it to the trachea, what is the name of this fascia?", "options": {"A": "Investing", "C": "Pretracheal", "B": "Prevertebral", "D": "Parotid"}, "answer": "C"}, {"id": "Anat_L21_Q4", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 21, "lesson_title": "Cervical Fascia", "q_num": 4, "stem": "A 17-year-old boy receives an injury to the superficial fascia of neck. Which of the following structures is normally functioning?", "options": {"A": "External Jugular vein", "C": "Anterior jugular vein", "B": "Internal Jugular vein", "D": "Cutaneous branches of cervical plexus"}, "answer": "B"}, {"id": "Anat_L22_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 22, "lesson_title": "Neck Triangles", "q_num": 1, "stem": "Which triangle contains the submandibular gland?", "options": {"A": "Posterior", "C": "Suboccipital", "B": "Digastric", "D": "Supraclavicular"}, "answer": "B"}, {"id": "Anat_L22_Q2", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 22, "lesson_title": "Neck Triangles", "q_num": 2, "stem": "New born baby, his mother noticed that her child's auricle is drawn to the shoulder and his face is turned to opposite side, what probably is the diagnosis?", "options": {"A": "Congenital torticollis", "C": "Muscle dystrophy", "B": "Cerebral palsy", "D": "Spinal cord injury"}, "answer": "A"}, {"id": "Anat_L22_Q3", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 22, "lesson_title": "Neck Triangles", "q_num": 3, "stem": "During a procedure to block the roots of brachial plexus, the surgeon identifies a triangular depression behind the sternomastoid muscle, which of the following structures passes through this triangle?", "options": {"A": "Facial artery", "C": "Nerve to mylohyoid", "B": "Vagus nerve", "D": "Accessory nerve"}, "answer": "D"}, {"id": "Anat_L22_Q4", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 22, "lesson_title": "Neck Triangles", "q_num": 4, "stem": "Which of the following muscles divides the anterior triangle into four triangles?", "options": {"A": "Digastric and superior belly of omohyoid", "C": "Superior and inferior bellies of omohyoid", "B": "Digastric and inferior belly of omohyoid", "D": "Sternohyoid and sternothyroid"}, "answer": "A"}, {"id": "Anat_L22_Q5", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 22, "lesson_title": "Neck Triangles", "q_num": 5, "stem": "During a procedure to block the roots of brachial plexus, the surgeon identifies a triangular depression behind the sternomastoid muscle, which of the following structures forms the base of this triangle?", "options": {"A": "Trapezius", "C": "Middle third of the clavicle", "B": "Sternomastoid", "D": "Meeting of Trapezius and sternomastoid"}, "answer": "C"}, {"id": "Anat_L23_Q1", "subj_id": "anat", "subj_name": "Anatomy (MID)", "short": "Anat", "lesson_num": 23, "lesson_title": "Lymphatic Drainage of Head and Neck", "q_num": 1, "stem": "A 55-year-old patient presents to your clinic with cancer in the tip of his tongue which group of lymph nodes should you examine?", "options": {"A": "Submandibular", "C": "Parotid", "B": "Submental", "D": "Posterior auricular"}, "answer": "B"}, {"id": "Hist_L1_Q1", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 1, "stem": "Nissl bodies within nerve cells are:", "options": {"A": "Clusters of synaptic vesicles", "C": "Rough endoplasmic reticulum and ribosomes", "B": "Microtubules and microfilaments", "D": "Smooth endoplasmic reticulum and ribosomes"}, "answer": "C"}, {"id": "Hist_L1_Q2", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 2, "stem": "According to the number of processes in a nerve cell, olfactory epithelium represents which of the following types?", "options": {"A": "Unipolar", "C": "Bipolar", "B": "Pseudounipolar", "D": "Multipolar"}, "answer": "C"}, {"id": "Hist_L1_Q3", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 3, "stem": "According to the number of processes in nerve cells, olfactory epithelium represents which of the following types?", "options": {"A": "Unipolar", "C": "Bipolar", "B": "Pseudounipolar", "D": "Multipolar"}, "answer": "C"}, {"id": "Hist_L1_Q4", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 4, "stem": "Nissl bodies within neurons are:", "options": {"A": "Well-developed Golgi apparatus", "D": "Abundant neurofilaments", "B": "Numerous scattered mitochondria", "E": "Well-developed rough endoplasmic reticulum and free ribosomes", "C": "Extensive aggregation of smooth endoplasmic reticulum"}, "answer": "E"}, {"id": "Hist_L1_Q5", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 5, "stem": "Which of the following organelles are not present in axon?", "options": {"A": "Smooth endoplasmic reticulum", "C": "Intermediate filaments", "B": "Rough endoplasmic reticulum", "D": "Golgi apparatus"}, "answer": "B"}, {"id": "Hist_L1_Q6", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 6, "stem": "Which type of neurons are Purkinje cells?", "options": {"A": "Pyramidal", "C": "Stellate", "B": "Pyriform", "D": "Bipolar"}, "answer": "B"}, {"id": "Hist_L1_Q7", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 7, "stem": "Which of the following organelles are not present in dendrites?", "options": {"A": "Golgi apparatus", "C": "Intermediate filaments", "B": "Rough endoplasmic reticulum", "D": "Smooth endoplasmic reticulum"}, "answer": "A"}, {"id": "Hist_L1_Q8", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 8, "stem": "Which type of neurons are present in dorsal root ganglia?", "options": {"A": "Unipolar", "C": "Multipolar", "B": "Bipolar", "D": "Pseudounipolar"}, "answer": "D"}, {"id": "Hist_L1_Q9", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 9, "stem": "Information is carried away from the neuron cell body by the:", "options": {"A": "dendrite", "C": "myelin", "B": "axon", "D": "ganglion"}, "answer": "B"}, {"id": "Hist_L1_Q10", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 10, "stem": "Nissl bodies consist of:", "options": {"A": "Clusters of synaptic vesicles.", "C": "Rough endoplasmic reticulum and ribosomes.", "B": "Microtubules and microfilaments.", "D": "Golgi bodies."}, "answer": "C"}, {"id": "Hist_L1_Q11", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 11, "stem": "Which of the following structures lack in the dendrites of the nerve cell?", "options": {"A": "Microtubules", "C": "Mitochondria", "B": "Golgi complex", "D": "SER"}, "answer": "B"}, {"id": "Hist_L1_Q12", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 12, "stem": "According to the shape of the nerve cell, Purkinje cells of cerebellum represent which of the following types?", "options": {"A": "Pyramidal", "C": "Pyriform", "B": "Stellate", "D": "Polygonal"}, "answer": "C"}, {"id": "Hist_L1_Q13", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 1, "lesson_title": "Classification of Nervous Tissue", "q_num": 13, "stem": "A neuron sample under electron microscopy shows numerous 24 nm structures that play a role in transporting synaptic vesicles. What are these structures?", "options": {"A": "Neurofilaments", "C": "Microfilaments", "B": "Microtubules", "D": "Actin filaments"}, "answer": "B"}, {"id": "Hist_L2_Q1", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 1, "stem": "In the central nervous system, myelin is produced and maintained by which of the following cells?", "options": {"A": "Astrocytes", "C": "Oligodendroglia", "B": "Microglia", "D": "Schwann cells"}, "answer": "C"}, {"id": "Hist_L2_Q2", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 2, "stem": "In the peripheral nervous system, the myelin sheath is formed by which of the following cells?", "options": {"A": "Schwann cells", "C": "Ependymal cells", "B": "Oligodendrocytes", "D": "Satellite cells"}, "answer": "A"}, {"id": "Hist_L2_Q3", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 3, "stem": "Which of the following cells provides myelin sheath for a segment of one axon only?", "options": {"A": "Oligodendroglia", "D": "Ependymal cell", "B": "Astrocytes", "E": "Satellite cell", "C": "Schwann cells"}, "answer": "C"}, {"id": "Hist_L2_Q4", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 4, "stem": "Which of the following cells are responsible for CNS myelination?", "options": {"A": "Schwann cells", "D": "Ependymal cells", "B": "Astrocytes", "E": "Microglia", "C": "Oligodendroglia"}, "answer": "C"}, {"id": "Hist_L2_Q5", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 5, "stem": "In the peripheral nervous system, myelin sheath is formed by which of the following cells?", "options": {"A": "Schwann cells", "C": "Ependymal cells", "B": "Oligodendrocytes", "D": "Satellite cells"}, "answer": "A"}, {"id": "Hist_L2_Q6", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 6, "stem": "According to myelination, nerve fibers of white matter of the CNS are classified in which of the following?", "options": {"A": "Naked nerve fibers", "C": "Myelinated without neurolemma", "B": "Unmyelinated with neurolemma", "D": "Myelinated with neurolemma"}, "answer": "C"}, {"id": "Hist_L2_Q7", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 7, "stem": "Which type of nerve fibers present inside the grey matter of the spinal cord?", "options": {"A": "Naked fibers", "C": "Myelinated without neurolemma", "B": "Unmyelinated with neurolemma", "D": "Myelinated with neurolemma"}, "answer": "A"}, {"id": "Hist_L2_Q8", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 8, "stem": "Which of the following is the correct arrangement of the connective sheaths of a peripheral nerve from the superficial to deep?", "options": {"A": "Endoneurium, perineurium, epineurium", "C": "Epineurium, endoneurium, perineurium", "B": "Perineurium, epineurium, endoneurium", "D": "Epineurium, perineurium, endoneurium"}, "answer": "D"}, {"id": "Hist_L2_Q9", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 9, "stem": "Which type of nerve fibers present inside the white matter of the CNS?", "options": {"A": "Naked fibers", "C": "Myelinated without neurolemma", "B": "Unmyelinated with neurolemma", "D": "Myelinated with neurolemma"}, "answer": "C"}, {"id": "Hist_L2_Q10", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 10, "stem": "Which of the following is the correct arrangement of the connective sheaths of a peripheral nerve from the deep to superficial?", "options": {"A": "Endoneurium, perineurium, epineurium", "C": "Epineurium, endoneurium, perineurium", "B": "Perineurium, epineurium, endoneurium", "D": "Epineurium, perineurium, endoneurium"}, "answer": "A"}, {"id": "Hist_L2_Q11", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 11, "stem": "The gap between two adjacent myelin segments along an axon is called the:", "options": {"A": "Axolemma", "C": "Axonal cleft", "B": "Internode", "D": "Node of Ranvier"}, "answer": "D"}, {"id": "Hist_L2_Q12", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 2, "lesson_title": "Nerve Fiber & Nerve Trunk", "q_num": 12, "stem": "A neuron’s axon hillock is examined and found to lack basophilic staining. Which cytoplasmic structure is absent here?", "options": {"A": "Mitochondria", "C": "Neurofilaments", "B": "Nissl bodies", "D": "Microtubules"}, "answer": "B"}, {"id": "Hist_L3_Q1", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 3, "lesson_title": "Ganglia", "q_num": 1, "stem": "Which of the following is false about sympathetic ganglia?", "options": {"A": "Neurons are small in size", "C": "Absence of myelinated fibers", "B": "Absence of cell groups", "D": "Numerous satellite cells"}, "answer": "D"}, {"id": "Hist_L3_Q2", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 3, "lesson_title": "Ganglia", "q_num": 2, "stem": "Regarding autonomic ganglia, which of the following statements is true?", "options": {"A": "Have large pseudounipolar neurons", "C": "Covered by a thick CT capsule", "B": "Contain few satellite cells", "D": "Have no synapse"}, "answer": "B"}, {"id": "Hist_L3_Q3", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 3, "lesson_title": "Ganglia", "q_num": 3, "stem": "Which of the following presents in the sympathetic ganglia?", "options": {"A": "Have a thick capsule", "C": "Their neurons are large in size", "B": "Have multipolar neurons", "D": "Contain numerous satellite cells"}, "answer": "B"}, {"id": "Hist_L3_Q4", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 3, "lesson_title": "Ganglia", "q_num": 4, "stem": "Sensory ganglia are characterized by the presence of:", "options": {"A": "Multipolar neurons", "C": "Numerous satellite cells", "B": "Many synapses", "D": "Thin capsule"}, "answer": "C"}, {"id": "Hist_L3_Q5", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 3, "lesson_title": "Ganglia", "q_num": 5, "stem": "Small cells closely associated with neurons in peripheral ganglia. What are these cells?", "options": {"A": "satellite cells", "C": "postganglionic cells", "B": "pyramidal cells", "D": "autonomic cells"}, "answer": "A"}, {"id": "Hist_L3_Q6", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 3, "lesson_title": "Ganglia", "q_num": 6, "stem": "Concerning the autonomic ganglion, all are true, EXCEPT:", "options": {"A": "Contains multipolar nerve cells.", "D": "Nerve fibers are thick and myelinated & unmyelinated.", "B": "Nerve cells are diffusely scattered.", "E": "None of the above.", "C": "Contains few satellite cells."}, "answer": "D"}, {"id": "Hist_L3_Q7", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 3, "lesson_title": "Ganglia", "q_num": 7, "stem": "Which of the following best describes the neurons of sympathetic ganglia?", "options": {"A": "Bipolar", "C": "Multipolar", "B": "Motor", "D": "Pseudounipolar"}, "answer": "C"}, {"id": "Hist_L4_Q1", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 4, "lesson_title": "Synapses", "q_num": 1, "stem": "Which of the following represents the presynaptic part of the chemical synapse?", "options": {"A": "Terminal bulb", "C": "Synaptic cleft", "B": "Nerve cell body", "D": "Target cell membrane"}, "answer": "A"}, {"id": "Hist_L4_Q2", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 4, "lesson_title": "Synapses", "q_num": 2, "stem": "Using the electron microscope, you observe a thickened, electron-dense membrane at the terminal bulb of an axon. Which is this structure?", "options": {"A": "Synaptic cleft", "C": "Postsynaptic membrane", "B": "Presynaptic membrane", "D": "Axon hillock"}, "answer": "B"}, {"id": "Hist_L5_Q1", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 1, "stem": "Which is true about fibrous astrocytes?", "options": {"A": "Found in PNS", "C": "Found in white matter only in CNS", "B": "Found in both grey matter and white matter", "D": "Found in grey matter only"}, "answer": "C"}, {"id": "Hist_L5_Q2", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 2, "stem": "Which of the following glial cells is believed to be functionally related to macrophages?", "options": {"A": "Astrocytes", "C": "Oligodendrocytes", "B": "Ependymal cells", "D": "Microglia"}, "answer": "D"}, {"id": "Hist_L5_Q3", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 3, "stem": "Which of the following glial cell types share in the formation of the blood-brain barrier?", "options": {"A": "Astrocytes", "C": "Oligodendrocytes", "B": "Ependymal cells", "D": "Microglia"}, "answer": "A"}, {"id": "Hist_L5_Q4", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 4, "stem": "Which is true about fibrous astrocyte?", "options": {"A": "Found in PNS", "C": "Found in white matter only", "B": "Found in both grey matter and white matter", "D": "Found in grey matter only"}, "answer": "C"}, {"id": "Hist_L5_Q5", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 5, "stem": "Which of the following glial cell types share in formation of blood brain barrier?", "options": {"A": "Astrocytes", "C": "Oligodendrocytes", "B": "Ependymal cells", "D": "Microglia"}, "answer": "A"}, {"id": "Hist_L5_Q6", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 6, "stem": "Which of the following glial cell types lines the central canal of the spinal cord?", "options": {"A": "Astrocyte", "C": "Ependymal cell", "B": "Oligodendroglia", "D": "Schwann cell"}, "answer": "C"}, {"id": "Hist_L5_Q7", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 7, "stem": "Which of the following glial cell types is believed to be functionally related to macrophages?", "options": {"A": "Astroglia", "C": "Microglia", "B": "Oligodendroglia", "D": "Schwann cells"}, "answer": "C"}, {"id": "Hist_L5_Q8", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 8, "stem": "Which of the following cell types forms myelin in the central nervous system?", "options": {"A": "Astroglia", "C": "Microglia", "B": "Oligodendroglia", "D": "Schwann cells"}, "answer": "B"}, {"id": "Hist_L5_Q9", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 9, "stem": "Which type of neuroglia shares in the formation of the blood CSF barrier?", "options": {"A": "Microglia", "C": "Ependymal cells", "B": "Astrocytes", "D": "Oligodendrocytes"}, "answer": "C"}, {"id": "Hist_L5_Q10", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 10, "stem": "Which of the following glial cells is believed to be functionally related to macrophages?", "options": {"A": "Astrocytes", "C": "Oligodendrocytes", "B": "Ependymal cells", "D": "Microglia"}, "answer": "D"}, {"id": "Hist_L5_Q11", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 11, "stem": "Which of the following best describes the function of microglia in the central nervous system?", "options": {"A": "Establishment of blood-brain barrier", "C": "Phagocytosis and defense against injury", "B": "Support and nourishment of neurons", "D": "Secretion of cerebrospinal fluid"}, "answer": "C"}, {"id": "Hist_L5_Q12", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 12, "stem": "Which of the following glial cell types lines the central canal of spinal cord?", "options": {"A": "Astrocyte", "C": "Ependymal cell", "B": "Oligodendroglia", "D": "Schwann cell"}, "answer": "C"}, {"id": "Hist_L5_Q13", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 13, "stem": "Which one of the following cells share in repair process of CNS injury?", "options": {"A": "Microglia cells.", "C": "Ependymal cells.", "B": "Schwann cells.", "D": "Astrocytes."}, "answer": "D"}, {"id": "Hist_L5_Q14", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 14, "stem": "Which of the following cells are found in the peripheral nervous system?", "options": {"A": "Oligodendroglia.", "C": "Microglia.", "B": "Astrocytes.", "D": "Schwann cells."}, "answer": "D"}, {"id": "Hist_L5_Q15", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 15, "stem": "Histological studies reveal demyelination in the CNS due to destruction of the cells responsible for myelin production. Which cells are affected?", "options": {"A": "Schwann cells", "C": "Astrocytes", "B": "Oligodendroglia", "D": "Satellite cells"}, "answer": "B"}, {"id": "Hist_L5_Q16", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 5, "lesson_title": "Neuroglia", "q_num": 16, "stem": "A histological section shows small cells forming a thin layer around large neuronal cell bodies in a sensory ganglion. What is the function of these cells?", "options": {"A": "Myelination", "C": "Nutrition and insulation", "B": "Phagocytosis", "D": "CSF secretion"}, "answer": "C"}, {"id": "Hist_L6_Q1", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 6, "lesson_title": "Nerve Endings", "q_num": 1, "stem": "Which of the following receptors is encapsulated?", "options": {"A": "Free nerve endings", "C": "Merkel's disc", "B": "Pacinian corpuscle", "D": "Peritrichial nerve ending"}, "answer": "B"}, {"id": "Hist_L6_Q2", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 6, "lesson_title": "Nerve Endings", "q_num": 2, "stem": "Which of the following receptors can be stimulated by pain?", "options": {"A": "Free nerve endings", "C": "Ruffini corpuscle", "B": "Meissner's corpuscle", "D": "Peritrichial nerve endings"}, "answer": "A"}, {"id": "Hist_L6_Q3", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 6, "lesson_title": "Nerve Endings", "q_num": 3, "stem": "Which of the following receptors can be stimulated by touch?", "options": {"A": "Free nerve endings", "C": "Muscle spindle", "B": "Pacinian corpuscle", "D": "Peritrichial nerve ending"}, "answer": "D"}, {"id": "Hist_L6_Q4", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 6, "lesson_title": "Nerve Endings", "q_num": 4, "stem": "Golgi tendon organs are considered as:", "options": {"A": "Chemoreceptors.", "C": "Photoreceptors.", "B": "Mechanoreceptors.", "D": "Proprioceptors."}, "answer": "D"}, {"id": "Hist_L6_Q5", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 6, "lesson_title": "Nerve Endings", "q_num": 5, "stem": "All the following receptors are situated in the dermis, EXCEPT:", "options": {"A": "Krause corpuscle.", "C": "Ruffini corpuscle.", "B": "Pacinian corpuscle.", "D": "Merkel's disc."}, "answer": "D"}, {"id": "Hist_L6_Q6", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 6, "lesson_title": "Nerve Endings", "q_num": 6, "stem": "Receptors are specialized structure at the nerve terminals, what characterize free nerve endings compared to other sensory receptors?", "options": {"A": "They are always encapsulated", "C": "They lack surrounding specialized structures", "B": "They are associated with non-neural cells", "D": "They respond only to vibration"}, "answer": "C"}, {"id": "Hist_L7_Q1", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 1, "stem": "The arachnoid mater of the CNS is primarily composed of which of the following tissue?", "options": {"A": "Elastic highly vascular connective tissue", "C": "Reticular nonvascular connective tissue", "B": "Delicate nonvascular connective tissue", "D": "Delicate highly vascular connective tissue"}, "answer": "B"}, {"id": "Hist_L7_Q2", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 2, "stem": "The inner meningeal layer is formed of:", "options": {"A": "Fibroblasts only", "C": "Osteoprogenitor cells", "B": "Fibroblasts and collagen fibers", "D": "Border cells and elastic fibers"}, "answer": "B"}, {"id": "Hist_L7_Q3", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 3, "stem": "Which of the following intercellular junctions is essential for maintaining the integrity of the blood-brain barrier?", "options": {"A": "Gap junctions", "C": "Tight junctions", "B": "Hemidesmosomes", "D": "Zonula adherens"}, "answer": "C"}, {"id": "Hist_L7_Q4", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 4, "stem": "Which of the following cells share in the formation of brain CSF barrier in the ventricles?", "options": {"A": "Fibroblasts", "C": "Ependymal cells", "B": "Border cells", "D": "Endothelial cells"}, "answer": "C"}, {"id": "Hist_L7_Q5", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 5, "stem": "Projection of arachnoid to dura mater is called:", "options": {"A": "Blood brain barrier", "D": "Lymphatic vessels", "B": "Choroid plexus", "E": "Leptomeninges", "C": "Arachnoid villi"}, "answer": "C"}, {"id": "Hist_L7_Q6", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 6, "stem": "Which of the following is NOT a part in blood brain barrier?", "options": {"A": "The feet of astrocyte processes", "C": "Endothelium of the blood capillaries", "B": "Basal lamina of the endothelial cells", "D": "Basal lamina of ependymal cells"}, "answer": "D"}, {"id": "Hist_L7_Q7", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 7, "stem": "Which of the following cells constitute the covering of the choroid plexus?", "options": {"A": "Oligodendrocyte", "C": "Microglia", "B": "Ependymal cell", "D": "astrocyte"}, "answer": "B"}, {"id": "Hist_L7_Q8", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 8, "stem": "Which of the following represent the area between dura matter and the periosteum of the vertebrae in the spinal cord?", "options": {"A": "Epidural space.", "C": "Dural sinuses.", "B": "Subdural space", "D": "Subarachnoid space."}, "answer": "A"}, {"id": "Hist_L7_Q9", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 9, "stem": "Which of the following represents the outermost covering layer of meninges?", "options": {"A": "Dura mater", "C": "Pia mater", "B": "Arachnoid matter", "D": "Lepto-meninges"}, "answer": "A"}, {"id": "Hist_L7_Q10", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 10, "stem": "Which of the following tissues constitute Dura mater?", "options": {"A": "Loose connective tissue with CSF as ground substance.", "C": "White matter.", "B": "Dense fibrous connective tissue.", "D": "A thin layer of cells and collagen adhering to outer surface of the brain."}, "answer": "B"}, {"id": "Hist_L7_Q11", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 11, "stem": "Which meningeal layer is closest to the spinal cord?", "options": {"A": "Dura mater", "C": "Pia mater", "B": "Arachnoid mater", "D": "Epidural space"}, "answer": "C"}, {"id": "Hist_L7_Q12", "subj_id": "hist", "subj_name": "Histology", "short": "Hist", "lesson_num": 7, "lesson_title": "Meninges and Brain Barrier", "q_num": 12, "stem": "Which of the following places is devoid of cerebrospinal fluid?", "options": {"A": "The subarachnoid space", "C": "The epidural space", "B": "The third ventricle of the brain", "D": "The central canal of the spinal cord"}, "answer": "C"}];
+
+const SUBJECTS_META = [
+  { id: "phys", name: "Physiology (Prev)", badge: "13 Lessons • 147 MCQs" },
+  { id: "anat", name: "Anatomy (MID)", badge: "12 Lessons • 123 MCQs" },
+  { id: "hist", name: "Histology", badge: "7 Lessons • 68 MCQs" }
+];
+
+let selectedLessons = new Set();
+let activeQuiz = [];
+let userAnswers = {}; // index -> chosen original letter
+let currentIndex = 0;
+
+function initLobby() {
+  const container = document.getElementById("subjectsContainer");
+  container.innerHTML = "";
+
+  SUBJECTS_META.forEach(subj => {
+    const subjQs = QUESTIONS_DB.filter(q => q.subj_id === subj.id);
+    const lessonMap = new Map();
+    subjQs.forEach(q => {
+      const key = `${q.subj_id}_L${q.lesson_num}`;
+      if (!lessonMap.has(key)) {
+        lessonMap.set(key, {
+          key,
+          subj_id: q.subj_id,
+          lesson_num: q.lesson_num,
+          lesson_title: q.lesson_title,
+          count: 0
+        });
+      }
+      lessonMap.get(key).count++;
+    });
+
+    const card = document.createElement("div");
+    card.className = "subject-card";
+
+    const header = document.createElement("div");
+    header.className = "subject-header";
+    header.innerHTML = `
+      <div class="subject-title">
+        <span class="dot ${subj.id}"></span>
+        <span>${subj.name}</span>
+        <span style="font-size:0.8rem; color:var(--muted); font-weight:500;">(${subj.badge})</span>
+      </div>
+      <div class="btn-group">
+        <button type="button" onclick="toggleSubject('${subj.id}', true)">Select All ${subj.name.split(' ')[0]}</button>
+        <button type="button" onclick="toggleSubject('${subj.id}', false)">Deselect</button>
+      </div>
+    `;
+
+    const grid = document.createElement("div");
+    grid.className = "lessons-grid";
+
+    lessonMap.forEach(lesson => {
+      const item = document.createElement("div");
+      item.className = "lesson-item";
+      item.id = `card_${lesson.key}`;
+      item.onclick = () => toggleLesson(lesson.key);
+      item.innerHTML = `
+        <div class="lesson-left">
+          <input type="checkbox" id="chk_${lesson.key}">
+          <div>
+            <span class="lesson-num">Lesson ${lesson.lesson_num}</span>
+            <span class="lesson-name">${lesson.lesson_title}</span>
+          </div>
+        </div>
+        <span class="q-count-pill">${lesson.count} Q</span>
+      `;
+      grid.appendChild(item);
+    });
+
+    card.appendChild(header);
+    card.appendChild(grid);
+    container.appendChild(card);
+  });
+
+  // Default: select all initially so user can either start immediately or deselect specific topics
+  selectAll(true);
+}
+
+function toggleLesson(key) {
+  if (selectedLessons.has(key)) {
+    selectedLessons.delete(key);
+  } else {
+    selectedLessons.add(key);
+  }
+  syncSelectionUI();
+}
+
+function toggleSubject(subjId, state) {
+  QUESTIONS_DB.forEach(q => {
+    if (q.subj_id === subjId) {
+      const key = `${q.subj_id}_L${q.lesson_num}`;
+      if (state) selectedLessons.add(key);
+      else selectedLessons.delete(key);
+    }
+  });
+  syncSelectionUI();
+}
+
+function selectAll(state) {
+  QUESTIONS_DB.forEach(q => {
+    const key = `${q.subj_id}_L${q.lesson_num}`;
+    if (state) selectedLessons.add(key);
+    else selectedLessons.delete(key);
+  });
+  syncSelectionUI();
+}
+
+function syncSelectionUI() {
+  const allKeys = new Set(QUESTIONS_DB.map(q => `${q.subj_id}_L${q.lesson_num}`));
+  allKeys.forEach(key => {
+    const isChecked = selectedLessons.has(key);
+    const card = document.getElementById(`card_${key}`);
+    const chk = document.getElementById(`chk_${key}`);
+    if (card && chk) {
+      card.classList.toggle("checked", isChecked);
+      chk.checked = isChecked;
+    }
+  });
+
+  const count = QUESTIONS_DB.filter(q => selectedLessons.has(`${q.subj_id}_L${q.lesson_num}`)).length;
+  document.getElementById("selectedCount").textContent = count;
+  document.getElementById("startBtn").disabled = count === 0;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz(wrongOnly = false) {
+  let pool;
+  if (wrongOnly) {
+    pool = activeQuiz.filter((q, idx) => userAnswers[idx] && userAnswers[idx] !== q.answer);
+  } else {
+    pool = QUESTIONS_DB.filter(q => selectedLessons.has(`${q.subj_id}_L${q.lesson_num}`));
+  }
+  if (!pool.length) return;
+
+  const doShuffleQ = document.getElementById("shuffleQuestions").checked;
+  const doShuffleOpt = document.getElementById("shuffleOptions").checked;
+
+  let prepared = doShuffleQ ? shuffleArray(pool) : [...pool];
+  activeQuiz = prepared.map(q => {
+    const letters = Object.keys(q.options).sort();
+    const displayLetters = doShuffleOpt ? shuffleArray(letters) : letters;
+    return {
+      ...q,
+      displayOrder: displayLetters
+    };
+  });
+
+  userAnswers = {};
+  currentIndex = 0;
+
+  document.getElementById("lobbyView").style.display = "none";
+  document.getElementById("quizView").style.display = "block";
+  document.getElementById("summaryCard").style.display = "none";
+  document.getElementById("questionCard").style.display = "block";
+
+  buildDots();
+  renderQuestion();
+}
+
+function restartCurrent() {
+  userAnswers = {};
+  currentIndex = 0;
+  document.getElementById("summaryCard").style.display = "none";
+  document.getElementById("questionCard").style.display = "block";
+  buildDots();
+  renderQuestion();
+}
+
+function retryWrongOnly() {
+  startQuiz(true);
+}
+
+function backToLobby() {
+  document.getElementById("quizView").style.display = "none";
+  document.getElementById("lobbyView").style.display = "block";
+}
+
+function buildDots() {
+  const dotsWrap = document.getElementById("qDots");
+  dotsWrap.innerHTML = "";
+  activeQuiz.forEach((_, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "q-dot";
+    b.textContent = idx + 1;
+    b.onclick = () => {
+      document.getElementById("summaryCard").style.display = "none";
+      document.getElementById("questionCard").style.display = "block";
+      currentIndex = idx;
+      renderQuestion();
+    };
+    dotsWrap.appendChild(b);
+  });
+}
+
+function updateStats() {
+  let ok = 0, bad = 0;
+  activeQuiz.forEach((q, idx) => {
+    if (userAnswers[idx]) {
+      if (userAnswers[idx] === q.answer) ok++;
+      else bad++;
+    }
+  });
+  document.getElementById("qCounter").textContent = `Q ${currentIndex + 1} / ${activeQuiz.length}`;
+  document.getElementById("okCounter").textContent = `Correct: ${ok}`;
+  document.getElementById("badCounter").textContent = `Wrong: ${bad}`;
+
+  const answeredCount = ok + bad;
+  const pct = activeQuiz.length ? (answeredCount / activeQuiz.length) * 100 : 0;
+  document.getElementById("progressBar").style.width = `${pct}%`;
+
+  const dots = document.getElementById("qDots").children;
+  for (let i = 0; i < dots.length; i++) {
+    dots[i].classList.toggle("active", i === currentIndex);
+    dots[i].classList.remove("ans-ok", "ans-bad");
+    if (userAnswers[i]) {
+      dots[i].classList.add(userAnswers[i] === activeQuiz[i].answer ? "ans-ok" : "ans-bad");
+    }
+  }
+}
+
+function renderQuestion() {
+  const q = activeQuiz[currentIndex];
+  document.getElementById("qTopicTag").textContent = `${q.subj_name} • Lesson ${q.lesson_num}: ${q.lesson_title}`;
+  document.getElementById("qOrigRef").textContent = `Lesson Q#${q.q_num}`;
+  document.getElementById("qStem").textContent = q.stem;
+
+  const optsList = document.getElementById("optionsList");
+  optsList.innerHTML = "";
+
+  const chosen = userAnswers[currentIndex];
+  const displayLabels = ["A", "B", "C", "D", "E"];
+
+  q.displayOrder.forEach((origLetter, posIdx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn";
+    btn.dataset.orig = origLetter;
+    btn.disabled = Boolean(chosen);
+
+    if (chosen) {
+      if (origLetter === q.answer) btn.classList.add("correct");
+      else if (origLetter === chosen) btn.classList.add("wrong");
+    }
+
+    btn.innerHTML = `
+      <span class="opt-letter">${displayLabels[posIdx]}</span>
+      <span>${q.options[origLetter]}</span>
+    `;
+    btn.onclick = () => selectAnswer(origLetter);
+    optsList.appendChild(btn);
+  });
+
+  const fb = document.getElementById("feedbackBanner");
+  if (chosen) {
+    const correctDisplayIdx = q.displayOrder.indexOf(q.answer);
+    const correctDisplayChar = displayLabels[correctDisplayIdx];
+    if (chosen === q.answer) {
+      fb.className = "feedback-banner ok";
+      fb.textContent = `Correct! (${correctDisplayChar}) ${q.options[q.answer]}`;
+    } else {
+      fb.className = "feedback-banner bad";
+      fb.textContent = `Incorrect. Correct Answer: (${correctDisplayChar}) ${q.options[q.answer]}`;
+    }
+  } else {
+    fb.className = "feedback-banner";
+    fb.textContent = "";
+  }
+
+  document.getElementById("prevBtn").disabled = currentIndex === 0;
+  document.getElementById("nextBtn").textContent = currentIndex === activeQuiz.length - 1 ? "Finish \u2192" : "Next \u2192";
+
+  updateStats();
+}
+
+function selectAnswer(origLetter) {
+  if (userAnswers[currentIndex]) return;
+  userAnswers[currentIndex] = origLetter;
+  renderQuestion();
+
+  const autoAdv = document.getElementById("autoAdvance").checked;
+  if (autoAdv && origLetter === activeQuiz[currentIndex].answer) {
+    setTimeout(() => {
+      if (currentIndex < activeQuiz.length - 1) {
+        goQuestion(1);
+      } else {
+        showSummary();
+      }
+    }, 550);
+  }
+}
+
+function goQuestion(delta) {
+  const nxt = currentIndex + delta;
+  if (nxt < 0) return;
+  if (nxt >= activeQuiz.length) {
+    showSummary();
+    return;
+  }
+  document.getElementById("summaryCard").style.display = "none";
+  document.getElementById("questionCard").style.display = "block";
+  currentIndex = nxt;
+  renderQuestion();
+}
+
+function showSummary() {
+  let ok = 0, wrong = 0, unanswered = 0;
+  activeQuiz.forEach((q, idx) => {
+    if (!userAnswers[idx]) unanswered++;
+    else if (userAnswers[idx] === q.answer) ok++;
+    else wrong++;
+  });
+  const total = activeQuiz.length;
+  const pct = total ? Math.round((ok / total) * 100) : 0;
+
+  document.getElementById("questionCard").style.display = "none";
+  document.getElementById("summaryCard").style.display = "block";
+  document.getElementById("finalScoreText").textContent = `${pct}% (${ok} / ${total})`;
+  document.getElementById("finalDetailText").textContent =
+    `Correct: ${ok} • Wrong: ${wrong} • Unanswered: ${unanswered}`;
+  document.getElementById("retryWrongBtn").style.display = wrong > 0 ? "inline-block" : "none";
+  updateStats();
+}
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("quizView").style.display !== "block") return;
+  if (e.key === "ArrowRight") goQuestion(1);
+  else if (e.key === "ArrowLeft") goQuestion(-1);
+  else {
+    const idx = ["a", "b", "c", "d", "e"].indexOf(e.key.toLowerCase());
+    if (idx !== -1 && activeQuiz[currentIndex] && idx < activeQuiz[currentIndex].displayOrder.length) {
+      selectAnswer(activeQuiz[currentIndex].displayOrder[idx]);
+    }
+  }
+});
+
+initLobby();
+</script>
+</body>
+</html>
